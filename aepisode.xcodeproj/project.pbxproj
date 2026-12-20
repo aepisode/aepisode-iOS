@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		C26EDA00000000C017420EF2 /* SQLiteData in Frameworks */ = {isa = PBXBuildFile; productRef = C26EDA00000000C117420EF2 /* SQLiteData */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		C26EDA000000002617420EF218 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -47,6 +51,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C26EDA00000000C017420EF2 /* SQLiteData in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -123,6 +128,7 @@
 			);
 			name = aepisode;
 			packageProductDependencies = (
+				C26EDA00000000C117420EF2 /* SQLiteData */,
 			);
 			productName = aepisode;
 			productReference = C26EDA0000000817420EF218 /* aepisode.app */;
@@ -156,6 +162,9 @@
 			);
 			mainGroup = C26EDA0000000117420EF218;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C26EDA00000000C217420EF2 /* XCRemoteSwiftPackageReference "sqlite-data" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C26EDA0000000917420EF218 /* Products */;
 			projectDirPath = "";
@@ -468,6 +477,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		C26EDA00000000C217420EF2 /* XCRemoteSwiftPackageReference "sqlite-data" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/sqlite-data";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.13.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C26EDA00000000C117420EF2 /* SQLiteData */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C26EDA00000000C217420EF2 /* XCRemoteSwiftPackageReference "sqlite-data" */;
+			productName = SQLiteData;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = C26EDA0000000217420EF218 /* Project object */;
 }
