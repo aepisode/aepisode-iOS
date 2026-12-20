@@ -28,12 +28,10 @@ SQLiteData를 씁니다(1.13.0부터). 저장할 데이터가 아직 정해지�
 ## 영향 범위
 
 - `aepisode/Data/Database`: `AppDatabase`(DB 열기), `DatabaseMigrator+App.swift`(테이블 등록), `Configuration+App.swift`(연결 설정). DB 코드는 `aepisode/Data`에만 둡니다.
-- `aepisode/App/DIContainer.swift`: `DIContainer`가 `AppDatabase`를 Repository에 넘깁니다.
+- `aepisode/App/DIContainer.swift`: `DIContainer`가 `AppDatabase`를 만들어 들고 있습니다. 아직 쓰는 Repository가 없고, 동화 저장 기능을 만들 때 Repository에 넘깁니다.
 - 쓰는 규칙은 [로컬 저장과 Keychain](../../.agents/agents/knowledge/mobile/ios-data-security.md)의 "로컬 DB"를 따릅니다.
 
 ## 결과
-
-#31로 병합했습니다.
 
 - 외부 패키지가 없던 앱에 간접 의존을 포함해 15개가 늘었습니다. 버전은 `Package.resolved`로 고정했습니다.
 - 처음 빌드할 때와 매크로가 든 패키지의 버전이 바뀔 때 사람이 Xcode에서 매크로를 승인해야 합니다. 라이브러리까지 새로 빌드하면 몇 분이 걸립니다.

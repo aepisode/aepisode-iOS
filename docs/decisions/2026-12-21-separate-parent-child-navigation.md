@@ -28,11 +28,11 @@
 
 - `aepisode/Presentation/Root/AppNavigation.swift`: `AppNavigation`이 현재 모드(`AppMode`)와 `parentPath`, `childPath`를 관리합니다.
 - `aepisode/Presentation/Root/RootView.swift`: `RootView`가 모드에 따라 화면 전체를 바꿉니다.
+- `aepisode/Presentation/Parent/ParentNavigationView.swift`: `ParentNavigationView`가 `parentPath`로 엄마 모드의 `NavigationStack`을 만듭니다.
+- `aepisode/Presentation/Child/ChildNavigationView.swift`: `ChildNavigationView`가 `childPath`로 아이 모드의 `NavigationStack`을 만듭니다.
 - 아이 모드에서 볼 화면은 `ChildRoute`에만, 엄마 모드에서 볼 화면은 `ParentRoute`에만 추가합니다. 엄마 화면을 `ChildRoute`에 넣지 않습니다.
 
 ## 결과
-
-#22로 병합했습니다.
 
 - 아이 모드를 시작하거나 끝낼 때 아이 화면 기록을 지우고, 엄마 모드로 돌아오면 보던 화면이 그대로 남습니다. `AppNavigationTests`가 이 동작을 검사합니다.
 - iOS 27.2 시뮬레이터에서 아이 첫 화면을 뒤로 밀어도 엄마 화면으로 가지 않는 것을 확인했습니다. iOS 17에서는 화면 이동을 눌러 보지 않았습니다.
