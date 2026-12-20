@@ -2,7 +2,7 @@
 name: Chore
 about: 설정, 의존성, 문서 작업
 title: "[Chore] "
-labels: ''
+labels: '⚙️ Chore'
 assignees: ''
 
 ---

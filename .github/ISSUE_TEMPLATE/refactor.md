@@ -2,7 +2,7 @@
 name: Refactor
 about: 동작을 유지하는 구조 개선, 코드 정리
 title: "[Refactor] "
-labels: ''
+labels: '🛠️ Refactor'
 assignees: ''
 
 ---
