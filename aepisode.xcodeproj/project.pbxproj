@@ -53,18 +53,18 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		C26EDA00000000B017420EF2 /* Config */ = {
+		C26EDA00000000B017420EF2 /* config */ = {
 			isa = PBXGroup;
 			children = (
 				C26EDA00000000B117420EF2 /* Shared.xcconfig */,
 			);
-			path = Config;
+			path = config;
 			sourceTree = "<group>";
 		};
 		C26EDA0000000117420EF218 = {
 			isa = PBXGroup;
 			children = (
-				C26EDA00000000B017420EF2 /* Config */,
+				C26EDA00000000B017420EF2 /* config */,
 				C26EDA0000000A17420EF218 /* aepisode */,
 				C26EDA000000002217420EF218 /* aepisodeTests */,
 				C26EDA0000000917420EF218 /* Products */,
