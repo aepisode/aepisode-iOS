@@ -33,7 +33,9 @@
 | `node --test '.agents/hooks/test/*.test.mjs'` | 훅 테스트. 훅 스크립트나 훅 설정을 바꿨을 때 실행 |
 | `brew install swiftformat` | 포매터 준비. 수정 후 포맷 훅은 swiftformat이 필요합니다. Swift 파일을 고치기 전에 설치되어 있는지 확인하고, 없으면 사용자에게 설치할지 물은 뒤 허락받았을 때만 실행하세요 |
 
-- 앱의 외부 의존성은 로컬 DB용 SQLiteData 하나이고, Xcode가 자동으로 내려받습니다. 처음 빌드하거나 버전이 바뀌어 매크로 승인 오류가 나면, 사람이 Xcode에서 빌드해 오류를 누르고 Trust & Enable을 선택해야 합니다. 에이전트는 `-skipMacroValidation`으로 건너뛰지 말고 사용자에게 알리세요. 에이전트 훅은 Node.js가 필요합니다(`node --version`으로 확인).
+- 앱의 외부 의존성은 로컬 DB용 SQLiteData 하나이고, Xcode가 자동으로 내려받습니다. 처음 빌드하거나 버전이 바뀌어 매크로 승인 오류가 나면, 사람이 Xcode에서 빌드해 오류를 누르고 Trust & Enable을 선택해야 합니다. 에이전트는 `-skipMacroValidation`으로 건너뛰지 말고 사용자에게 알리세요.
+- 매크로는 빌드할 때 Mac에서 실행되는 코드입니다. 승인하기 전에 (1) `StructuredQueriesMacros`, `StructuredQueriesSQLiteMacros`, `PerceptionMacros`, `DependenciesMacrosPlugin` 중 하나인지, (2) `Package.resolved`가 `main`과 같거나 의도한 버전 변경인지 확인하세요. 하나라도 아니면 승인하지 말고 팀에 알리세요.
+- 에이전트 훅은 Node.js가 필요합니다(`node --version`으로 확인).
 - Swift 코드나 프로젝트 설정을 바꿨으면 작업을 마치기 전에 전체 테스트(`scripts/test.sh`)와 빌드를 모두 실행하세요. 문서만 바꿨으면 가리키는 경로와 형식을 확인하는 것으로 대신합니다.
 - 표에 없는 명령으로 바꿔 실행하지 마세요. 명령이 실패하면 다른 명령을 추측하기 전에 실패 내용을 보고하세요.
 
@@ -49,7 +51,7 @@
 
 ### 먼저 묻기 (Ask first)
 
-- 커밋, 푸시, PR·이슈 생성. 요청받지 않았으면 하지 말고 제안만 하세요. 요청받은 단계는 다시 묻지 않고 진행합니다("커밋해 줘"는 커밋까지, "PR 올려 줘"는 push와 PR 생성까지).
+- 커밋, 푸시, PR·이슈 생성. 요청받지 않았으면 하지 말고 제안만 하세요. 요청받은 단계는 다시 묻지 않고 진행합니다("커밋해 줘"는 커밋까지, "PR 올려 줘"는 push와 PR 생성까지). 예외로, 문서로 남길 내용이 있으면 PR을 만들기 전에 한 번 묻습니다(아래 "더 읽을 문서" 끝).
 - 병합, 브랜치 삭제, 강제 푸시, `git reset --hard`, `git rebase`. 매번 따로 승인받습니다.
 - 의존성 추가·삭제·버전 변경
 - 공개 API, 데이터베이스 스키마, 빌드·배포 설정 변경
@@ -110,8 +112,9 @@
 | 테스트를 쓰거나, 테스트·빌드 실패를 보거나, 서명·capability를 다룰 때 | `.agents/agents/knowledge/mobile/ios-testing-build.md` |
 | 토큰·개인정보·앱 데이터를 저장하는 코드(Keychain, UserDefaults, SQLiteData)를 쓰거나 리뷰할 때 | `.agents/agents/knowledge/mobile/ios-data-security.md` |
 | 커밋, 브랜치, 이슈, PR을 만들 때 | `docs/agents/git.md` |
-| 기능 구현, API 연동, 구조·기술 선택과 관련된 작업을 시작할 때 | `docs/README.md`의 "문서 목록"에서 관련 결정·명세·가이드·조사 문서를 찾아 읽기. 기존 문서와 다르게 가야 하면 먼저 알리세요 |
-| 문서를 새로 쓰거나 옮기거나 지울 때 | `docs/README.md`(무엇을 저장소에 두는지, 폴더, 형식) |
+| 기능 구현, API 연동, 구조·기술 선택과 관련된 작업을 시작할 때 | `docs/agents/docs.md`의 "문서 목록"에서 관련 명세·가이드·조사 문서를, `rg '^# ' docs/decisions`로 나온 제목에서 관련 결정 문서를 찾아 읽기. 기존 문서와 다르게 가야 하면 먼저 알리세요 |
+| 작업 중 다른 기능의 코드를 쓰거나 고치는데 왜 이런 구조인지 코드만으로 알 수 없을 때 | 추측하지 말고 `docs/decisions/`에서 그 타입·파일·폴더 이름을 검색해(예: `rg AppNavigation docs/decisions`) 나온 결정 문서 |
+| 문서를 새로 쓰거나 옮기거나 지울 때 | `docs/agents/docs.md`(무엇을 저장소에 두는지, 폴더, 형식) |
 | 훅이 작업을 막았을 때, 지침·훅·개인 설정을 고칠 때 | `docs/agents/harness.md` |
 
-문서를 새로 쓰는 일은 사용자가 요청했을 때만 합니다. 코드를 바꿔 기존 문서와 어긋나게 되면 같은 PR에서 그 문서를 고치세요. 공개 저장소이므로 비밀 값, 개인 정보, 공개하면 안 되는 기획 내용은 문서에 적지 마세요.
+구조·기술 결정은 사용자가 말하지 않아도 `docs/decisions/`에 문서로 쓰세요. 그 밖에 문서로 남길 내용이 생기면 PR을 만들기 전에 한 번 물어보고, 승인받은 것만 쓰세요(기준은 `docs/agents/docs.md`의 "문서로 남길 때"). 코드를 바꿔 기존 문서와 어긋나게 되면 같은 PR에서 그 문서를 고치세요. 공개 저장소이므로 비밀 값, 개인 정보, 공개하면 안 되는 기획 내용은 문서에 적지 마세요.
