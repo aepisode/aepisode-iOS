@@ -16,7 +16,7 @@ paths:
 - Repository는 프로토콜만 두고, 구현은 Data 계층에 둡니다.
 - UseCase는 규칙이 있는 곳에만 둡니다.
 - 비동기 인터페이스는 Swift Concurrency(async/await)로 정의하고, 완료 핸들러와 Combine은 쓰지 마세요.
-- 규칙이 있는 로직(생성 상태, 갈림길, 재전송)에는 테스트를 씁니다.
+- 규칙이 있는 로직(생성 상태, 갈림길, 재전송)에는 테스트를 씁니다. Swift Testing 사용법과 병렬 실행·격리 주의점은 `.agents/agents/knowledge/mobile/ios-testing-build.md`를 참고하세요.
 
 ## 기준 예시
 
