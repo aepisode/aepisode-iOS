@@ -1,8 +1,8 @@
 # 로컬 저장과 Keychain
 
 - 상태: 확정
-- 확인일: 2026-12-20(Xcode 27.3, iOS 27.3 SDK)
-- 출처: https://developer.apple.com/documentation/security/restricting-keychain-item-accessibility , https://developer.apple.com/documentation/security/ksecattraccessibleafterfirstunlock , https://developer.apple.com/documentation/security/errsecduplicateitem , https://developer.apple.com/documentation/swiftdata/modelactor , https://developer.apple.com/documentation/swiftdata/attribute(_:originalname:hashmodifier:) , https://developer.apple.com/forums/thread/802755 (첫 잠금 해제 전 실행) , https://mjtsai.com/blog/2025/08/26/swiftdatas-modelactor-is-just-weird/ (2차)
+- 확인일: 2026-12-21(Xcode 27.3, iOS 27.3 SDK)
+- 출처: https://developer.apple.com/documentation/security/restricting-keychain-item-accessibility , https://developer.apple.com/documentation/security/ksecattraccessibleafterfirstunlock , https://developer.apple.com/documentation/security/errsecduplicateitem , https://developer.apple.com/forums/thread/802755 (첫 잠금 해제 전 실행) , https://github.com/pointfreeco/sqlite-data/blob/1.13.0/Sources/SQLiteData/Documentation.docc/Articles/PreparingDatabase.md , https://swiftpackageindex.com/groue/grdb.swift/v7.12.1/documentation/grdb/migrations
 
 저장 코드는 `aepisode/Data`에 둡니다(`.claude/rules/data.md`).
 
@@ -15,7 +15,7 @@
 | 목록처럼 구조가 있는 데이터 | 로컬 DB |
 | 그림, 음성 | 파일. DB에는 상대 경로만 저장 |
 
-로컬 DB의 종류는 아직 정하지 않았습니다. 고르거나 바꾸는 일과 스키마 변경은 `AGENTS.md` "먼저 묻기" 대상이고, 정한 뒤 `docs/decisions/`의 결정을 따릅니다.
+로컬 DB는 SQLiteData를 씁니다. 다른 것으로 바꾸는 일과 스키마 변경은 `AGENTS.md` "먼저 묻기" 대상입니다.
 
 ## Keychain
 
@@ -24,9 +24,12 @@
 - 재부팅한 뒤 첫 잠금 해제 전에 앱이 백그라운드로 실행되면(푸시 등) `AfterFirstUnlock` 항목도 읽지 못하고 `errSecInteractionNotAllowed`가 나옵니다. 읽기 실패를 로그아웃으로 처리하지 마세요.
 - 앱을 지워도 Keychain 항목은 남을 수 있습니다(Apple이 보장하는 동작은 아님). 재설치 때 비워야 하면 UserDefaults의 첫 실행 표시로 판단합니다.
 
-## SwiftData를 쓰게 되면
+## 로컬 DB (SQLiteData)
 
-- `ModelContext`와 `@Model` 객체는 액터 경계를 넘기지 않습니다. `PersistentIdentifier`를 넘기고 받는 쪽에서 다시 가져옵니다.
-- 백그라운드 작업은 `@ModelActor`에서 합니다. 메인 스레드에서 실행된다는 보고(2차 자료)가 있으니 대량 작업은 Instruments로 확인합니다.
-- 프로퍼티 이름을 바꿀 때는 `@Attribute(originalName:)`로 이전 이름을 지정해야 기존 값이 옮겨집니다. 이전 버전 앱이 만든 저장소를 새 빌드로 열어 확인합니다.
-- `@Query`는 화면에 묶이므로 쓰지 않습니다. Repository 구현에서 `FetchDescriptor`로 조회합니다.
+- 조회 결과를 `struct`로 받아 계층 사이로 넘기기 쉽고 최소 iOS 17을 지원해 SwiftData 대신 골랐습니다(2026-12-21, SQLiteData 1.13.0).
+- DB는 `aepisode/Data/Database/AppDatabase.swift`의 `writer()`로만 엽니다. 처음 쓸 때 열리므로, 실패는 Repository가 오류로 넘겨 화면에서 다시 시도하게 합니다.
+- 테이블은 `DatabaseMigrator+App.swift`에 마이그레이션을 등록해 만듭니다. 배포한 마이그레이션은 고치지 말고 뒤에 새로 추가하고, 이전 버전 앱이 만든 DB를 새 빌드로 열어 확인합니다.
+- `@Table` 타입은 DTO처럼 Data 안에만 두고 Domain Entity로 바꿔 넘깁니다. `@FetchAll`·`@FetchOne`은 화면이 DB에 직접 묶이므로 Presentation에서 쓰지 않습니다.
+- `@Dependency(\.defaultDatabase)`는 쓰지 않습니다. DB는 `DIContainer`가 Repository에 넘깁니다.
+- 테스트와 미리보기에는 `AppDatabase.inMemory()`를 씁니다.
+- SQL에 값을 문자열로 이어 붙이지 말고 인자로 넘깁니다. 동화 내용과 아이 이름이 남을 수 있으니 SQL 로그를 켠 채 배포하지 않습니다.
