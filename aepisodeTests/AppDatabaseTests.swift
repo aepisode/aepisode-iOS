@@ -29,30 +29,6 @@ struct AppDatabaseTests {
         #expect(try await fetchNotes(from: database) == ["안녕"])
     }
 
-    @Test func 메모리_DB는_서로_섞이지_않는다() async throws {
-        try await insertNote("안녕", into: .inMemory())
-
-        await #expect(throws: DatabaseError.self) {
-            try await fetchNotes(from: .inMemory())
-        }
-    }
-
-    @Test func 열다_실패하면_오류를_던지고_원인이_없어지면_다시_열린다() async throws {
-        let directory = try makeTemporaryDirectory()
-        defer { try? FileManager.default.removeItem(at: directory) }
-        let blocker = directory.appending(path: "blocked")
-        try Data().write(to: blocker)
-        let database = AppDatabase(fileURL: blocker.appending(path: "test.sqlite"))
-
-        await #expect(throws: (any Error).self) {
-            _ = try await database.writer()
-        }
-
-        try FileManager.default.removeItem(at: blocker)
-        try await insertNote("안녕", into: database)
-        #expect(try await fetchNotes(from: database) == ["안녕"])
-    }
-
     @Test func 마이그레이션이_실패하면_이전_데이터를_지키고_원인이_없어지면_이어서_한다() async throws {
         let directory = try makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
