@@ -53,6 +53,22 @@ struct AppDatabaseTests {
         #expect(try await fetchNotes(from: database) == ["안녕"])
     }
 
+    @Test func 파일_DB와_메모리_DB에서_canonical_정렬을_쓸_수_있다() async throws {
+        let directory = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        for database in [AppDatabase(fileURL: directory.appending(path: "test.sqlite")), .inMemory()] {
+            let isEqual = try await database.writer().read { db in
+                try Bool.fetchOne(
+                    db,
+                    sql: "SELECT ? = ? COLLATE canonical",
+                    arguments: ["\u{AC00}", "\u{1100}\u{1161}"],
+                )
+            }
+            #expect(isEqual == true)
+        }
+    }
+
     private func makeTemporaryDirectory() throws -> URL {
         let url = URL.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)

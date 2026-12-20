@@ -19,7 +19,7 @@ actor AppDatabase {
                 at: fileURL.deletingLastPathComponent(),
                 withIntermediateDirectories: true,
             )
-            return try DatabasePool(path: fileURL.path(percentEncoded: false))
+            return try DatabasePool(path: fileURL.path(percentEncoded: false), configuration: .app)
         }
     }
 
@@ -32,7 +32,7 @@ actor AppDatabase {
     }
 
     static func inMemory() -> AppDatabase {
-        return AppDatabase(connect: { try DatabaseQueue() })
+        return AppDatabase(connect: { try DatabaseQueue(configuration: .app) })
     }
 
     func writer() throws -> any DatabaseWriter {
