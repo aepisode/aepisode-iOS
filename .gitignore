@@ -1,0 +1,22 @@
+.DS_Store
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+build/
+DerivedData/
+
+# Swift Package Manager
+.build/
+
+# 비밀 값·서명 파일
+.env
+.env.*
+*.p8
+*.p12
+*.mobileprovision
+Secrets.xcconfig
+
+# 개인 설정
+.claude/settings.local.json
+CLAUDE.local.md
