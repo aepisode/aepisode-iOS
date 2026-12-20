@@ -10,7 +10,7 @@
 
 - 단위 테스트는 Swift Testing(`@Test`, `#expect`, `#require`)으로 씁니다. 성능 측정은 XCTest만 지원합니다. UI 테스트는 Swift Testing으로도 쓸 수 있습니다.
 - 테스트는 기본으로 병렬 실행됩니다. 싱글턴, UserDefaults, 파일을 공유하면 간헐적으로 실패합니다. 상태를 테스트마다 주입합니다. 어려우면 경합하는 테스트를 한 suite에 모으고 `@Suite(.serialized)`를 붙이되, 다른 suite와 공유하는 상태는 이것으로 막지 못합니다.
-- `scripts/test.sh`는 `-parallel-testing-enabled NO`로 실행해 테스트가 하나씩 돕니다(2026-12-20 실행해 확인). 상태를 공유하는 문제는 이 스크립트로 드러나지 않고 Xcode에서 병렬로 돌릴 때만 실패할 수 있습니다.
+- `scripts/test.sh`도 테스트를 병렬로 실행합니다. 간헐적으로 실패하면 다시 돌려 넘기지 말고 공유하는 상태를 먼저 찾습니다.
 - 메인 액터에서 돌지 않습니다. ViewModel을 테스트하면 `@MainActor`를 붙입니다.
 - 전제 조건은 `try #require(...)`로 중단하고, 콜백 횟수는 `confirmation`으로 검사합니다.
 
