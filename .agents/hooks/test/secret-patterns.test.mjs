@@ -2,7 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { spawnSync } from "node:child_process";
 import { HOOKS_DIR } from "./helpers.mjs";
 
 const ROOT = join(HOOKS_DIR, "..", "..");
@@ -26,11 +25,9 @@ test("비밀 값 목록: AGENTS.md의 \"읽지 않는 경로\"가 훅 설정과 
   assert.deepEqual(sorted(listed), sorted(patterns));
 });
 
-test("비밀 값 목록: 훅 설정의 패턴은 모두 .gitignore에 걸린다", () => {
-  for (const pattern of patterns) {
-    // 표기가 달라도(.env*와 .env, .env.*) 그 이름의 파일이 무시되는지로 확인한다.
-    const sample = pattern.replaceAll("*", "");
-    const result = spawnSync("git", ["check-ignore", "-q", "--no-index", "--", sample], { cwd: ROOT });
-    assert.equal(result.status, 0, `${pattern}(${sample})이 .gitignore에 없습니다`);
-  }
+test("비밀 값 목록: .gitignore의 \"비밀 값·서명 파일\" 구역이 훅 설정과 같다", () => {
+  const section = read(".gitignore").split("# 비밀 값·서명 파일\n")[1];
+  assert.ok(section, ".gitignore에 \"비밀 값·서명 파일\" 구역이 없습니다");
+  const ignored = section.split("\n\n")[0].split("\n").filter(Boolean);
+  assert.deepEqual(sorted(ignored), sorted(patterns));
 });
