@@ -1,8 +1,8 @@
 # Swift 동시성
 
 - 상태: 확정
-- 확인일: 2026-11-14(Swift 6.4, Xcode 27.1 기준. 그 뒤 버전의 변경은 확인하지 않음)
-- 출처: https://www.swift.org/blog/swift-6.2-released/ , https://github.com/swiftlang/swift-evolution/blob/main/proposals/0466-control-default-actor-isolation.md , https://github.com/swiftlang/swift-evolution/blob/main/proposals/0461-async-function-isolation.md , https://github.com/swiftlang/swift-evolution/blob/main/proposals/0371-isolated-synchronous-deinit.md , https://github.com/swiftlang/swift-migration-guide
+- 확인일: 2026-12-20(Xcode 27.3, Swift 6.4.4)
+- 출처: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0466-control-default-actor-isolation.md , https://github.com/swiftlang/swift-evolution/blob/main/proposals/0461-async-function-isolation.md , https://github.com/swiftlang/swift-evolution/blob/main/proposals/0371-isolated-synchronous-deinit.md , https://github.com/swiftlang/swift-evolution/blob/main/proposals/0337-support-incremental-migration-to-concurrency-checking.md , https://www.swift.org/blog/swift-6.2-released/ , https://developer.apple.com/documentation/swift/mainactor/assumeisolated(_:file:line:)
 
 ## 이 저장소의 설정 (2026-12-20 확인)
 
@@ -10,7 +10,7 @@
 
 | 타깃 | 기본 격리 | 뜻 |
 | --- | --- | --- |
-| `aepisode` | `MainActor`(Swift 5 언어 모드, Approachable Concurrency 켜짐) | 표시가 없는 선언은 모두 메인 액터 |
+| `aepisode` | `MainActor`(Swift 5 언어 모드, Approachable Concurrency 켜짐) | 표시가 없는 선언은 대부분 메인 액터. actor 안의 선언이나 `Sendable`을 직접 준수하는 타입 등은 예외 |
 | `aepisodeTests` | 설정 없음(`nonisolated`) | 메인 액터 타입을 테스트하려면 `@MainActor`를 붙임 |
 
 이 설정을 바꾸면 런타임 동작이 바뀝니다. `AGENTS.md` "먼저 묻기" 대상입니다.
@@ -18,7 +18,7 @@
 ## 무거운 작업을 메인 밖으로
 
 - 앱 타깃의 코드는 기본으로 메인 액터에서 돕니다. 이미지 디코딩, 큰 JSON 파싱, 파일 입출력은 `@concurrent` 함수나 별도 actor로 옮깁니다.
-- `nonisolated async`라고 해서 자동으로 백그라운드에서 돌지 않습니다. `NonisolatedNonsendingByDefault`가 켜져 있으면 호출한 쪽 액터에서 실행됩니다.
+- `nonisolated async`라고 해서 자동으로 백그라운드에서 돌지 않습니다. 이 저장소는 Approachable Concurrency가 `NonisolatedNonsendingByDefault`를 함께 켜므로 호출한 쪽 액터에서 실행됩니다.
 - 메인 액터에서 만든 `Task { }`도 메인에서 돕니다. `Task.detached`는 우선순위까지 버리므로 이유가 있을 때만 씁니다.
 
 ## await 앞뒤의 상태
@@ -35,8 +35,14 @@
 ## 컴파일 오류를 없앨 때
 
 1. 값 타입으로 바꿔 `Sendable`을 충족하거나, 상태를 actor나 `@MainActor` 타입 안으로 옮깁니다.
-2. `@preconcurrency import`는 동시성 표시가 없는 외부 모듈에만 씁니다.
+2. `@preconcurrency import`는 동시성 표시가 없는 외부 모듈에만 쓰고, 필요 없다는 경고가 나오면 지웁니다.
 3. `@unchecked Sendable`과 `nonisolated(unsafe)`는 검사를 끄는 것입니다. 락으로 보호한다는 근거가 없으면 쓰지 않습니다.
-4. `MainActor.assumeIsolated`는 실제로 메인이 아니면 크래시합니다.
+4. `MainActor.assumeIsolated`는 실제로 메인 액터에서 실행 중이 아니면 크래시합니다.
 
-메인 액터 타입의 `deinit`은 기본으로 격리되지 않습니다. 메인 액터 상태를 정리해야 하면 `isolated deinit`을 씁니다.
+## deinit
+
+메인 액터 타입의 `deinit`은 기본으로 격리되지 않습니다. 메인 액터 상태를 정리해야 하면 `isolated deinit`을 쓰되 다음을 확인합니다.
+
+- `@MainActor` 클래스는 iOS 17에서도 쓸 수 있지만, iOS 18.4 미만에서는 메인 스레드가 아닌 곳에서 해제되면 나중에 실행될 수 있습니다.
+- `actor`와 다른 global actor의 `isolated deinit`은 iOS 18.4 이상에서만 쓸 수 있습니다.
+- 실행 시점이 정해져 있지 않으므로 파일이나 연결은 `deinit`에 맡기지 말고 직접 닫습니다.

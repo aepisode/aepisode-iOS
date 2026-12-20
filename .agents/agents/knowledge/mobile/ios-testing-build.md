@@ -1,15 +1,16 @@
 # 테스트·빌드·서명
 
-- 상태: 확정([미확인] 표시는 제외)
-- 확인일: 2026-11-14(Xcode 27.1 기준. 그 뒤 버전의 변경은 확인하지 않음)
-- 출처: https://developer.apple.com/documentation/testing/migratingfromxctest , https://developer.apple.com/documentation/testing/parallelization , https://developer.apple.com/support/xcode/ , https://developer.apple.com/help/account/reference/supported-capabilities-ios
+- 상태: 확정
+- 확인일: 2026-12-20(Xcode 27.3)
+- 출처: https://developer.apple.com/documentation/testing/migratingfromxctest , https://developer.apple.com/documentation/testing/parallelization , https://developer.apple.com/documentation/xctest , https://developer.apple.com/documentation/xcode-release-notes/xcode-14-release-notes , https://developer.apple.com/help/account/reference/supported-capabilities-ios , https://developer.apple.com/help/account/basics/about-your-developer-account/
 
 언제 테스트를 쓰는지는 `.claude/rules/quality.md`, 실행 명령은 `AGENTS.md` "주요 명령"이 원본입니다.
 
 ## Swift Testing
 
-- 단위 테스트는 Swift Testing(`@Test`, `#expect`, `#require`)으로 씁니다. UI 테스트와 성능 측정은 XCTest만 지원합니다.
-- 테스트는 기본으로 병렬 실행됩니다. 싱글턴, UserDefaults, 파일을 공유하면 간헐적으로 실패합니다. 상태를 테스트마다 주입하고, 어려우면 suite에 `@Suite(.serialized)`를 붙입니다.
+- 단위 테스트는 Swift Testing(`@Test`, `#expect`, `#require`)으로 씁니다. 성능 측정은 XCTest만 지원합니다. UI 테스트는 Swift Testing으로도 쓸 수 있습니다.
+- 테스트는 기본으로 병렬 실행됩니다. 싱글턴, UserDefaults, 파일을 공유하면 간헐적으로 실패합니다. 상태를 테스트마다 주입합니다. 어려우면 경합하는 테스트를 한 suite에 모으고 `@Suite(.serialized)`를 붙이되, 다른 suite와 공유하는 상태는 이것으로 막지 못합니다.
+- `scripts/test.sh`는 `-parallel-testing-enabled NO`로 실행해 테스트가 하나씩 돕니다(2026-12-20 실행해 확인). 상태를 공유하는 문제는 이 스크립트로 드러나지 않고 Xcode에서 병렬로 돌릴 때만 실패할 수 있습니다.
 - 메인 액터에서 돌지 않습니다. ViewModel을 테스트하면 `@MainActor`를 붙입니다.
 - 전제 조건은 `try #require(...)`로 중단하고, 콜백 횟수는 `confirmation`으로 검사합니다.
 
@@ -20,10 +21,11 @@
 ## 시뮬레이터
 
 - 딥링크는 `xcrun simctl openurl booted "<url>"`, 푸시 표시는 `xcrun simctl push booted <bundleId> payload.apns`로 확인합니다.
-- 확인할 수 없는 것: 실제 APNs 토큰 발급과 서버 발송, 카메라, 실제 생체 인증, 실기기 성능. 해당하면 "시뮬레이터 확인 불가"로 보고합니다.
+- Apple silicon Mac의 시뮬레이터(iOS 16 이상)는 APNs 토큰을 발급받고 샌드박스 푸시를 받을 수 있습니다. 프로덕션 푸시는 실기기에서 확인합니다.
+- 확인할 수 없는 것: 카메라, 실제 생체 인증, 실기기 성능. 해당하면 "시뮬레이터 확인 불가"로 보고합니다.
 
 ## 서명과 무료 Apple 계정
 
 - 무료 계정에서 쓸 수 없는 capability: 푸시, Associated Domains(유니버설 링크), Sign in with Apple, 인앱 결제, iCloud 등. Keychain Sharing, App Groups, Background Modes는 쓸 수 있습니다.
 - 위 기능이 필요하면 코드와 entitlement는 작성하고 실기기 확인은 못 했다고 보고합니다. 서명 오류를 없애려고 entitlement를 지우지 마세요. 기능이 조용히 사라집니다.
-- 무료 계정으로 설치한 앱은 보통 7일 뒤 만료됩니다. [미확인]
+- 무료 계정으로 설치한 앱은 7일 뒤 만료되어 다시 빌드해 설치해야 합니다.
