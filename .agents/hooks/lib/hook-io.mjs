@@ -148,7 +148,7 @@ export function notifyUser(text) {
   pending.user.push(text);
 }
 
-// 차단했으면 설정 경고를 차단 사유 뒤(stderr)에 붙인다. stdout JSON은 종료 코드 2에서 읽히지 않기 때문이다.
+// 차단했으면 설정 경고를 차단 사유 뒤(stderr)에 붙인다. 종료 코드 2에서는 Claude Code와 Codex 모두 stderr를 차단 사유로 쓴다.
 function flushOutput(eventName) {
   if (process.exitCode === 2) {
     if (pending.config.length > 0) process.stderr.write(`${pending.config.join("\n")}\n`);
