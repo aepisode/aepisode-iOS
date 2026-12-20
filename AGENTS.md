@@ -33,7 +33,7 @@
 | `node --test '.agents/hooks/test/*.test.mjs'` | 훅 테스트. 훅 스크립트나 훅 설정을 바꿨을 때 실행 |
 | `brew install swiftformat` | 포매터 준비. 수정 후 포맷 훅은 swiftformat이 필요합니다. Swift 파일을 고치기 전에 설치되어 있는지 확인하고, 없으면 사용자에게 설치할지 물은 뒤 허락받았을 때만 실행하세요 |
 
-- 앱에는 외부 의존성이 없어 설치 명령이 없습니다. 에이전트 훅은 Node.js가 필요합니다(`node --version`으로 확인).
+- 앱의 외부 의존성은 로컬 DB용 SQLiteData 하나이고, Xcode가 자동으로 내려받습니다. 처음 빌드하거나 버전이 바뀌어 매크로 승인 오류가 나면, 사람이 Xcode에서 빌드해 오류를 누르고 Trust & Enable을 선택해야 합니다. 에이전트는 `-skipMacroValidation`으로 건너뛰지 말고 사용자에게 알리세요. 에이전트 훅은 Node.js가 필요합니다(`node --version`으로 확인).
 - Swift 코드나 프로젝트 설정을 바꿨으면 작업을 마치기 전에 전체 테스트(`scripts/test.sh`)와 빌드를 모두 실행하세요. 문서만 바꿨으면 가리키는 경로와 형식을 확인하는 것으로 대신합니다.
 - 표에 없는 명령으로 바꿔 실행하지 마세요. 명령이 실패하면 다른 명령을 추측하기 전에 실패 내용을 보고하세요.
 
@@ -108,7 +108,7 @@
 | Swift 동시성 코드(async/await, actor, `Task`, 액터 격리)를 쓰거나 리뷰할 때 | `.agents/agents/knowledge/mobile/swift-concurrency.md` |
 | SwiftUI 화면의 상태·내비게이션·URL 진입을 만들거나 리뷰할 때 | `.agents/agents/knowledge/mobile/swiftui-state.md` |
 | 테스트를 쓰거나, 테스트·빌드 실패를 보거나, 서명·capability를 다룰 때 | `.agents/agents/knowledge/mobile/ios-testing-build.md` |
-| 토큰·개인정보·앱 데이터를 저장하는 코드(Keychain, UserDefaults, SwiftData)를 쓰거나 리뷰할 때 | `.agents/agents/knowledge/mobile/ios-data-security.md` |
+| 토큰·개인정보·앱 데이터를 저장하는 코드(Keychain, UserDefaults, SQLiteData)를 쓰거나 리뷰할 때 | `.agents/agents/knowledge/mobile/ios-data-security.md` |
 | 커밋, 브랜치, 이슈, PR을 만들 때 | `docs/agents/git.md` |
 | 기능 구현, API 연동, 구조·기술 선택과 관련된 작업을 시작할 때 | `docs/README.md`의 "문서 목록"에서 관련 결정·명세·가이드·조사 문서를 찾아 읽기. 기존 문서와 다르게 가야 하면 먼저 알리세요 |
 | 문서를 새로 쓰거나 옮기거나 지울 때 | `docs/README.md`(무엇을 저장소에 두는지, 폴더, 형식) |
