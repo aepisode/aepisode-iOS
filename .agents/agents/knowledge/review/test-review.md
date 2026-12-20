@@ -1,8 +1,8 @@
 # 테스트 리뷰 기준
 
-- 상태: 확정([미확인] 표시는 제외)
-- 확인일: 2026-11-14
-- 출처: Google 코드 리뷰 지침, Software Engineering at Google(링크 없음)
+- 상태: 확정
+- 확인일: 2026-12-20
+- 출처: https://google.github.io/eng-practices/review/reviewer/looking-for.html , https://abseil.io/resources/swe-book/html/ch12.html , https://github.com/swiftlang/swift-testing
 
 언제 테스트를 쓰는지는 `.claude/rules/quality.md`, Swift Testing 사용법은 `.agents/agents/knowledge/mobile/ios-testing-build.md`가 원본입니다. 이 문서는 "이 테스트가 결함을 잡는가"만 다룹니다.
 
@@ -14,7 +14,7 @@
 
 - **검사가 실행되지 않음**: `if`·빈 배열 반복문·불리지 않는 클로저 안의 `#expect`. 전제 조건은 `try #require(...)`로 중단해야 합니다.
 - **기다리지 않은 비동기**: 테스트 안의 `Task { }`를 기다리지 않아 검사가 끝난 뒤 실행됩니다.
-- **오류를 확인하지 않음**: 오류가 나야 하는데 안 나도 통과합니다. `#expect(throws:)`로 검사해야 합니다. [미확인]
+- **오류를 확인하지 않음**: 오류가 나야 하는데 안 나도 통과합니다. `#expect(throws:)`로 검사해야 합니다.
 - **동어반복**: 가짜 구현이 돌려주게 한 값을 그대로 검사하거나, 기대값을 구현과 같은 식으로 계산합니다.
 - **약한 검사**: `!= nil`, `!isEmpty`만 보고 값은 비교하지 않습니다.
 - **구별되지 않는 입력**: 기본값과 같은 인자, 이미 정렬된 목록, 한 개짜리 목록.
