@@ -4,7 +4,7 @@
 - 확인일: 2026-12-21(Xcode 27.3, iOS 27.3 SDK)
 - 출처: https://developer.apple.com/documentation/security/restricting-keychain-item-accessibility , https://developer.apple.com/documentation/security/ksecattraccessibleafterfirstunlock , https://developer.apple.com/documentation/security/errsecduplicateitem , https://developer.apple.com/forums/thread/802755 (첫 잠금 해제 전 실행) , https://github.com/pointfreeco/sqlite-data/blob/1.13.0/Sources/SQLiteData/Documentation.docc/Articles/PreparingDatabase.md , https://swiftpackageindex.com/groue/grdb.swift/v7.12.1/documentation/grdb/migrations
 
-저장 코드는 `aepisode/Data`에 둡니다(`.claude/rules/data.md`).
+저장 코드는 `aepisode/Data`에 둡니다(`AGENTS.md` "저장소 구조").
 
 ## 어디에 저장하나
 

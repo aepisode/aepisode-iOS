@@ -30,7 +30,7 @@
 | `scripts/test.sh` | 전체 테스트 1회 실행. 켜져 있는 iPhone 시뮬레이터를, 없으면 설치된 첫 iPhone 시뮬레이터를 골라 테스트합니다 |
 | `scripts/test.sh -only-testing:aepisodeTests/<Suite>/<test>` | 일부 테스트만 실행 |
 | `xcodebuild -project aepisode.xcodeproj -scheme aepisode -destination 'generic/platform=iOS Simulator' build` | 빌드 |
-| `node --test '.agents/hooks/test/*.test.mjs'` | 훅 테스트. 훅 스크립트나 훅 설정을 바꿨을 때 실행 |
+| `node --test '.agents/hooks/test/*.test.mjs'` | 훅 테스트. 훅 스크립트나 훅 설정, 비밀 값 파일 목록(아래 "읽지 않는 경로", `.gitignore`)을 바꿨을 때 실행 |
 | `brew install swiftformat` | 포매터 준비. 수정 후 포맷 훅은 swiftformat이 필요합니다. Swift 파일을 고치기 전에 설치되어 있는지 확인하고, 없으면 사용자에게 설치할지 물은 뒤 허락받았을 때만 실행하세요 |
 
 - 앱의 외부 의존성은 로컬 DB용 SQLiteData 하나이고, Xcode가 자동으로 내려받습니다. 처음 빌드하거나 버전이 바뀌어 매크로 승인 오류가 나면, 사람이 Xcode에서 빌드해 오류를 누르고 Trust & Enable을 선택해야 합니다. 에이전트는 `-skipMacroValidation`으로 건너뛰지 말고 사용자에게 알리세요.

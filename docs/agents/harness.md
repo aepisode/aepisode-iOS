@@ -5,7 +5,7 @@
 ## 지시 파일
 
 - `AGENTS.md`가 팀 공용 지침의 원본입니다. Codex는 이 파일을 직접 읽고, Claude Code는 `CLAUDE.md`의 `@AGENTS.md`로 가져옵니다. 공용 규칙은 `CLAUDE.md`가 아니라 `AGENTS.md`에 쓰세요.
-- 세부 규칙은 `docs/agents/`와 `.claude/rules/`에 나눠 두고(문서 전체 규칙과 목록은 `docs/agents/docs.md`), `AGENTS.md`의 "더 읽을 문서" 표가 언제 읽을지 알려 줍니다. `.claude/rules/`와 `docs/agents/`의 문서를 더하거나 옮기면 `AGENTS.md`의 표를, 명세·가이드·조사 문서를 더하거나 옮기면 `docs/agents/docs.md`의 "문서 목록"을 함께 고치세요.
+- 세부 규칙은 `docs/agents/`와 `.claude/rules/`에 나눠 두고(문서 전체 규칙과 목록은 `docs/agents/docs.md`), `AGENTS.md`의 "더 읽을 문서" 표가 언제 읽을지 알려 줍니다. `.claude/rules/`와 `docs/agents/`의 문서를 더하거나 옮기거나 규칙 문서의 `paths`를 바꾸면 `AGENTS.md`의 표를, 명세·가이드·조사 문서를 더하거나 옮기면 `docs/agents/docs.md`의 "문서 목록"을 함께 고치세요.
 - Codex는 이 저장소를 신뢰 등록해야 `.codex/`의 훅과 명령 규칙을 읽습니다. 등록하지 않으면 건너뜁니다. 저장소 폴더에서 `codex`를 처음 실행할 때 묻는 신뢰 여부에 동의하면 됩니다.
 - Codex의 훅은 저장소 신뢰와 별도로 `/hooks`에서 검토해 신뢰해야 실행됩니다. 그 전에는 `secret-guard`를 포함한 모든 훅을 건너뛰어 비밀 파일 보호가 꺼져 있습니다. `.codex/hooks.json`의 훅 정의가 바뀌면 다시 검토해야 합니다.
 - 저장소에 `AGENTS.override.md`를 두지 마세요. Codex가 `AGENTS.md` 대신 그 파일을 읽습니다. 실수로 만들면 `git status`에 보이도록 `.gitignore`에 넣지 않았습니다.
@@ -24,7 +24,7 @@
 | `format-on-edit` | 파일 수정 후(PostToolUse) | 고친 `.swift` 파일에 `swiftformat`을 실행합니다(막지 않음). 규칙은 `.swiftformat`을 따르고, 설치된 버전이 `--min-version`보다 낮으면 포맷하지 않으니 `brew upgrade swiftformat`으로 올리세요 |
 
 - 훅이 작업을 막으면 다른 명령이나 경로로 우회하지 말고, 막힌 이유를 사용자에게 알리고 지시를 받으세요.
-- 비밀 값 파일 목록은 `hooks.config.json`의 `secretGuard.patterns`, `.claude/settings.json`의 `deny`, `AGENTS.md`의 "읽지 않는 경로", `.gitignore` 네 곳에 있습니다. 하나를 바꾸면 넷을 함께 고치세요. 어긋나면 훅 테스트(`secret-patterns.test.mjs`)가 실패합니다.
+- 비밀 값 파일 목록은 `hooks.config.json`의 `secretGuard.patterns`, `.claude/settings.json`의 `deny`, `AGENTS.md`의 "읽지 않는 경로", `.gitignore` 네 곳에 있습니다. 하나를 바꾸면 넷을 함께 고치고 훅 테스트를 실행하세요. 네 곳이 다르면 `secret-patterns.test.mjs`가 실패합니다.
 - 훅 스크립트를 고치면 `node --test '.agents/hooks/test/*.test.mjs'`로 확인하세요.
 
 ## 고치는 방법

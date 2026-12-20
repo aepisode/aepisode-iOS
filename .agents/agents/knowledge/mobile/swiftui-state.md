@@ -4,7 +4,7 @@
 - 확인일: 2026-12-20(Xcode 27.3)
 - 출처: https://developer.apple.com/documentation/swiftui/migrating-from-the-observable-object-protocol-to-the-observable-macro , https://developer.apple.com/documentation/swiftui/state() , https://developer.apple.com/documentation/swiftui/state , https://developer.apple.com/documentation/swiftui/view/navigationdestination(for:destination:) , https://developer.apple.com/documentation/swiftui/view/onopenurl(perform:) , https://developer.apple.com/documentation/swiftui/scenephase
 
-화면 계층의 규칙은 `.claude/rules/presentation.md`가 원본입니다.
+화면 계층의 역할과 참조 방향은 `AGENTS.md` "저장소 구조", 그 밖의 계층 규칙은 `.claude/rules/presentation.md`가 원본입니다.
 
 ## 상태를 어디에 두나
 
