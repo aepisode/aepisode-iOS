@@ -1,0 +1,5 @@
+// 물음표를 빼면 Local.xcconfig를 만들지 않은 환경에서 빌드가 실패한다.
+#include? "Local.xcconfig"
+
+// 실기기로 제한하지 않으면 번들 ID를 확인하는 시뮬레이터 테스트가 개인 설정에 따라 실패한다.
+DEVICE_BUNDLE_ID_SUFFIX[sdk=iphoneos*] = $(BUNDLE_ID_SUFFIX)

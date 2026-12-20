@@ -17,32 +17,33 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		C26EDA0000000817420EF218 /* aepisode.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = aepisode.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C26EDA000000002117420EF218 /* aepisodeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = aepisodeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C26EDA00000000B117420EF2 /* Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
+		C26EDA0000000817420EF218 /* aepisode.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = aepisode.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		C26EDA0000000A17420EF218 /* aepisode */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = aepisode;
-			sourceTree = "<group>";
-		};
 		C26EDA000000002217420EF218 /* aepisodeTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = aepisodeTests;
 			sourceTree = "<group>";
 		};
+		C26EDA0000000A17420EF218 /* aepisode */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = aepisode;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		C26EDA0000000517420EF218 /* Frameworks */ = {
+		C26EDA000000002417420EF218 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		C26EDA000000002417420EF218 /* Frameworks */ = {
+		C26EDA0000000517420EF218 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -52,9 +53,18 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		C26EDA00000000B017420EF2 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				C26EDA00000000B117420EF2 /* Shared.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
 		C26EDA0000000117420EF218 = {
 			isa = PBXGroup;
 			children = (
+				C26EDA00000000B017420EF2 /* Config */,
 				C26EDA0000000A17420EF218 /* aepisode */,
 				C26EDA000000002217420EF218 /* aepisodeTests */,
 				C26EDA0000000917420EF218 /* Products */,
@@ -73,28 +83,6 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		C26EDA0000000717420EF218 /* aepisode */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = C26EDA0000000D17420EF218 /* Build configuration list for PBXNativeTarget "aepisode" */;
-			buildPhases = (
-				C26EDA0000000417420EF218 /* Sources */,
-				C26EDA0000000517420EF218 /* Frameworks */,
-				C26EDA0000000617420EF218 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			fileSystemSynchronizedGroups = (
-				C26EDA0000000A17420EF218 /* aepisode */,
-			);
-			name = aepisode;
-			packageProductDependencies = (
-			);
-			productName = aepisode;
-			productReference = C26EDA0000000817420EF218 /* aepisode.app */;
-			productType = "com.apple.product-type.application";
-		};
 		C26EDA000000002017420EF218 /* aepisodeTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = C26EDA000000002817420EF218 /* Build configuration list for PBXNativeTarget "aepisodeTests" */;
@@ -118,6 +106,28 @@
 			productReference = C26EDA000000002117420EF218 /* aepisodeTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		C26EDA0000000717420EF218 /* aepisode */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C26EDA0000000D17420EF218 /* Build configuration list for PBXNativeTarget "aepisode" */;
+			buildPhases = (
+				C26EDA0000000417420EF218 /* Sources */,
+				C26EDA0000000517420EF218 /* Frameworks */,
+				C26EDA0000000617420EF218 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C26EDA0000000A17420EF218 /* aepisode */,
+			);
+			name = aepisode;
+			packageProductDependencies = (
+			);
+			productName = aepisode;
+			productReference = C26EDA0000000817420EF218 /* aepisode.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -128,12 +138,12 @@
 				LastSwiftUpdateCheck = 2660;
 				LastUpgradeCheck = 2660;
 				TargetAttributes = {
-					C26EDA0000000717420EF218 = {
-						CreatedOnToolsVersion = 26.6;
-					};
 					C26EDA000000002017420EF218 = {
 						CreatedOnToolsVersion = 27.3;
 						TestTargetID = C26EDA0000000717420EF218;
+					};
+					C26EDA0000000717420EF218 = {
+						CreatedOnToolsVersion = 26.6;
 					};
 				};
 			};
@@ -158,14 +168,14 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		C26EDA0000000617420EF218 /* Resources */ = {
+		C26EDA000000002517420EF218 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		C26EDA000000002517420EF218 /* Resources */ = {
+		C26EDA0000000617420EF218 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -175,14 +185,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		C26EDA0000000417420EF218 /* Sources */ = {
+		C26EDA000000002317420EF218 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		C26EDA000000002317420EF218 /* Sources */ = {
+		C26EDA0000000417420EF218 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -200,8 +210,51 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		C26EDA000000002917420EF218 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				EXCLUDED_SOURCE_FILE_NAMES = .gitkeep;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.aepisode.appTests$(DEVICE_BUNDLE_ID_SUFFIX)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/aepisode.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/aepisode";
+			};
+			name = Debug;
+		};
+		C26EDA000000002A17420EF218 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				EXCLUDED_SOURCE_FILE_NAMES = .gitkeep;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aepisode.appTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/aepisode.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/aepisode";
+			};
+			name = Release;
+		};
 		C26EDA0000000B17420EF218 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = C26EDA00000000B117420EF2 /* Shared.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -265,6 +318,7 @@
 		};
 		C26EDA0000000C17420EF218 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = C26EDA00000000B117420EF2 /* Shared.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -339,7 +393,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.aepisode.app;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.aepisode.app$(DEVICE_BUNDLE_ID_SUFFIX)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -383,51 +437,18 @@
 			};
 			name = Release;
 		};
-		C26EDA000000002917420EF218 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				EXCLUDED_SOURCE_FILE_NAMES = .gitkeep;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.aepisode.appTests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/aepisode.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/aepisode";
-			};
-			name = Debug;
-		};
-		C26EDA000000002A17420EF218 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				EXCLUDED_SOURCE_FILE_NAMES = .gitkeep;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.aepisode.appTests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/aepisode.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/aepisode";
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		C26EDA000000002817420EF218 /* Build configuration list for PBXNativeTarget "aepisodeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C26EDA000000002917420EF218 /* Debug */,
+				C26EDA000000002A17420EF218 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		C26EDA0000000317420EF218 /* Build configuration list for PBXProject "aepisode" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -446,17 +467,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		C26EDA000000002817420EF218 /* Build configuration list for PBXNativeTarget "aepisodeTests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				C26EDA000000002917420EF218 /* Debug */,
-				C26EDA000000002A17420EF218 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 /* End XCConfigurationList section */
-
 	};
 	rootObject = C26EDA0000000217420EF218 /* Project object */;
 }

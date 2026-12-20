@@ -22,6 +22,7 @@ Secrets.xcconfig
 GoogleService-Info.plist
 
 # 개인 설정
+Config/Local.xcconfig
 .claude/settings.local.json
 CLAUDE.local.md
 
