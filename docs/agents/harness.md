@@ -30,7 +30,7 @@
 ## 고치는 방법
 
 - 지침, 스킬, 규칙 문서는 일반 코드처럼 브랜치에서 고쳐 PR로 올립니다.
-- 훅 스크립트, 설정 파일, 권한 규칙, 실행 스크립트(`.agents/hooks/`, `.claude/settings.json`, `.claude/settings.local.json`, `.codex/hooks.json`, `.codex/config.toml`, `.codex/rules/`, `scripts/`)와 스킬·하위 에이전트 파일(`.agents/skills/`, `.agents/agents/`, `.claude/agents/`)은 고치기 전에 확인을 받습니다. 승인 없이 실행되거나 확인 규칙을 정하는 파일이기 때문입니다. Claude Code는 확인 창을 띄우고(`.claude/settings.json`의 `ask`), Codex에는 같은 확인이 없으므로 Codex에서는 고치기 전에 바꿀 내용을 사용자에게 먼저 보여 주세요.
+- 훅 스크립트, 설정 파일, 권한 규칙, 실행 스크립트(`.agents/hooks/`, `.claude/settings.json`, `.claude/settings.local.json`, `.codex/hooks.json`, `.codex/config.toml`, `.codex/rules/`, `scripts/`)와 스킬·하위 에이전트 등록 파일(`.agents/skills/`, `.claude/agents/`)은 고치기 전에 확인을 받습니다. 승인 없이 실행되거나 확인 규칙을 정하는 파일이기 때문입니다. Claude Code는 확인 창을 띄우고(`.claude/settings.json`의 `ask`), Codex에는 같은 확인이 없으므로 Codex에서는 고치기 전에 바꿀 내용을 사용자에게 먼저 보여 주세요.
 - 훅은 에이전트의 실수를 줄이는 장치이고 보안 경계가 아닙니다. MCP 도구로 읽고 쓰는 것은 훅이 검사하지 않으므로, 파일을 쓰는 MCP 도구를 자동 허용해 두지 마세요.
 - 팀 공용 파일을 개인 취향에 맞추려고 고치지 마세요.
 
