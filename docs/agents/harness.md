@@ -8,6 +8,7 @@
 - 세부 규칙은 `docs/agents/`와 `.claude/rules/`에 나눠 두고(문서 전체 규칙과 목록은 `docs/README.md`), `AGENTS.md`의 "더 읽을 문서" 표가 언제 읽을지 알려 줍니다. `.claude/rules/`의 규칙 문서를 더하거나 옮기면 `AGENTS.md`의 표를, `docs/` 아래 문서를 더하거나 옮기면 `docs/README.md`의 "문서 목록"을 함께 고치세요.
 - 저장소에 `AGENTS.override.md`를 두지 마세요. Codex가 `AGENTS.md` 대신 그 파일을 읽습니다. 실수로 만들면 `git status`에 보이도록 `.gitignore`에 넣지 않았습니다.
 - 스킬 원본은 `.agents/skills/`이고 `.claude/skills`는 그 폴더를 가리키는 링크입니다. 하위 에이전트 역할 원본은 `.agents/agents/`입니다.
+- 지식 문서는 `.agents/agents/knowledge/`에 있습니다. `mobile/`은 구현과 리뷰에 함께 쓰므로 `AGENTS.md`의 "더 읽을 문서" 표가, `review/`와 `security/`는 리뷰어만 쓰므로 각 역할 파일이 언제 읽을지 알려 줍니다. 문서를 더하거나 옮기면 그 안내도 함께 고치세요.
 
 ## 훅
 

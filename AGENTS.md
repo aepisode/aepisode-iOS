@@ -93,6 +93,7 @@
 | `team-issue` | 이슈를 쓰거나, 요청받아 GitHub 이슈를 등록할 때 |
 
 구현과 검증이 끝난 변경의 리뷰는 읽기 전용 하위 에이전트 `code-reviewer`(`.agents/agents/code-reviewer.md`)에게 목표·범위·완료 기준·검증 결과와 함께 맡기세요.
+보안에 민감한 변경은 사용자가 요청하거나 승인하면 읽기 전용 `security-reviewer`(`.agents/agents/security-reviewer.md`)에게도 맡깁니다(조건은 `team-task` 스킬 "5. 리뷰").
 
 ## 더 읽을 문서
 
@@ -104,6 +105,10 @@
 | `aepisode/Domain`의 Swift 파일을 만들거나 고칠 때 | `.claude/rules/domain.md` |
 | `aepisode/Data`의 Swift 파일을 만들거나 고칠 때 | `.claude/rules/data.md` |
 | Swift 코드를 작성·수정하거나 리뷰할 때(테스트 기준, 리뷰 체크리스트, 주석, 코드 구조) | `.claude/rules/quality.md` |
+| Swift 동시성 코드(async/await, actor, `Task`, 액터 격리)를 쓰거나 리뷰할 때 | `.agents/agents/knowledge/mobile/swift-concurrency.md` |
+| SwiftUI 화면의 상태·내비게이션·URL 진입을 만들거나 리뷰할 때 | `.agents/agents/knowledge/mobile/swiftui-state.md` |
+| 테스트를 쓰거나, 테스트·빌드 실패를 보거나, 서명·capability를 다룰 때 | `.agents/agents/knowledge/mobile/ios-testing-build.md` |
+| 토큰·개인정보·앱 데이터를 저장하는 코드(Keychain, UserDefaults, SwiftData)를 쓰거나 리뷰할 때 | `.agents/agents/knowledge/mobile/ios-data-security.md` |
 | 커밋, 브랜치, 이슈, PR을 만들 때 | `docs/agents/git.md` |
 | 기능 구현, API 연동, 구조·기술 선택과 관련된 작업을 시작할 때 | `docs/README.md`의 "문서 목록"에서 관련 결정·명세·가이드·조사 문서를 찾아 읽기. 기존 문서와 다르게 가야 하면 먼저 알리세요 |
 | 문서를 새로 쓰거나 옮기거나 지울 때 | `docs/README.md`(무엇을 저장소에 두는지, 폴더, 형식) |
