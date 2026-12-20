@@ -15,6 +15,15 @@
 
 이 설정을 바꾸면 런타임 동작이 바뀝니다. `AGENTS.md` "먼저 묻기" 대상입니다.
 
+### iOS 17 실행 확인 (2026-12-21)
+
+`NonisolatedNonsendingByDefault`를 켠 앱이 iOS 17에서 크래시한다는 보고(https://forums.swift.org/t/86121)가 있어 확인했습니다. 지금 설정과 최소 버전 iOS 17을 그대로 씁니다.
+
+- 결과: Xcode 27.3으로 빌드한 시험 앱이 iOS 17.5 시뮬레이터에서 Debug와 Release 모두 크래시 없이 실행됐습니다. SwiftUI 화면에 저장한 `async` 클로저, 화면 이동, actor, `isolated deinit`을 포함했습니다.
+- 원인과 수정: iOS 17에 없는 런타임 함수 `swift_getExtendedFunctionTypeMetadata`를 확인 없이 불러서 생긴 문제입니다. Swift 6.3에서 함수가 없으면 다른 함수를 쓰도록 고쳤습니다(https://github.com/swiftlang/swift/pull/86852).
+- 주의: 크래시가 보고된 Xcode 26.3(Swift 6.2)으로 빌드하지 마세요. Xcode 27을 씁니다.
+- 확인 못 함: iOS 17 실기기, 17.5가 아닌 17.x 버전
+
 ## 무거운 작업을 메인 밖으로
 
 - 앱 타깃의 코드는 기본으로 메인 액터에서 돕니다. 이미지 디코딩, 큰 JSON 파싱, 파일 입출력은 `@concurrent` 함수나 별도 actor로 옮깁니다.
