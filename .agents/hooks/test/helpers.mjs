@@ -49,21 +49,3 @@ export function codexInput(tool_name, tool_input, extra = {}) {
 export function patch(path, kind = "Update") {
   return `*** Begin Patch\n*** ${kind} File: ${path}\n@@\n-a\n+b\n*** End Patch`;
 }
-
-/** 세션 기록(JSONL) 줄 픽스처. */
-export const claudeLog = {
-  user: (text = "요청") => ({ type: "user", message: { role: "user", content: text } }),
-  tool: (name, input) => ({ type: "assistant", message: { role: "assistant", content: [{ type: "tool_use", id: "t", name, input }] } }),
-  result: () => ({ type: "user", message: { role: "user", content: [{ type: "tool_result", tool_use_id: "t", content: "ok" }] } }),
-};
-
-export const codexLog = {
-  user: () => ({ type: "response_item", payload: { type: "message", role: "user", content: [{ type: "input_text", text: "요청" }] } }),
-  fn: (name, args) => ({ type: "response_item", payload: { type: "function_call", name, arguments: JSON.stringify(args) } }),
-  custom: (name, input) => ({ type: "response_item", payload: { type: "custom_tool_call", name, input } }),
-};
-
-export function writeJsonl(path, entries) {
-  writeFileSync(path, entries.map((e) => JSON.stringify(e)).join("\n") + "\n");
-  return path;
-}
