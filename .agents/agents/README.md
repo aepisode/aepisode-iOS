@@ -25,7 +25,7 @@
 - 비밀 값 파일(`AGENTS.md` "읽지 않는 경로")은 열지 마세요. 이 파일들은 `.gitignore`에 있어 보통 git 변경과 `rg` 검색에 나오지 않습니다.
   - 변경 내용을 출력하는 git 명령(`git diff`, `git show`, `git log -p`) 전에 `git status --short`나 `--name-only`로 이름을 먼저 보세요. 비밀 값 파일이 보이면 그 파일을 빼고 나머지 경로를 직접 지정해 출력합니다(`git diff HEAD -- <경로>...`).
   - `secret-guard` 훅은 명령에 비밀 값 파일 패턴이 들어가면 `':(exclude)…'` 같은 제외 지정이라도 막습니다. 패턴을 명령에 적지 말고 위처럼 경로를 지정하세요.
-  - 내용 검색은 `rg --hidden -g '!.git'`으로 하세요. `--hidden`이 없으면 지침·스킬·훅이 있는 `.agents`, `.claude`, `.codex`, `.github`를 건너뜁니다. `.gitignore`를 무시하는 `--no-ignore`·`-u`는 쓰지 마세요.
+  - 내용 검색은 `rg --hidden -g '!.git' '<검색어>' .`으로 하세요. `--hidden`이 없으면 지침·스킬·훅이 있는 `.agents`, `.claude`, `.codex`, `.github`를 건너뜁니다. 경로(`.`)를 빼면 `rg`가 표준 입력을 기다리며 멈출 수 있습니다. `.gitignore`를 무시하는 `--no-ignore`·`-u`는 쓰지 마세요.
 
 ## 보고
 
