@@ -14,15 +14,16 @@ DerivedData/
 .env.*
 *.p8
 *.p12
+*.pem
+*.key
 *.mobileprovision
+.npmrc
 Secrets.xcconfig
+GoogleService-Info.plist
 
 # 개인 설정
 .claude/settings.local.json
 CLAUDE.local.md
 
-# 에이전트 개인 설정 (팀 공용 에이전트 파일은 커밋 대상)
-**/CLAUDE.local.md
-AGENTS.override.md
-**/AGENTS.override.md
+# 에이전트 작업 폴더
 .claude/worktrees/

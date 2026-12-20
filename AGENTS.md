@@ -30,10 +30,11 @@
 | `scripts/test.sh` | 전체 테스트 1회 실행. 켜져 있는 iPhone 시뮬레이터를, 없으면 설치된 첫 iPhone 시뮬레이터를 골라 테스트합니다 |
 | `scripts/test.sh -only-testing:aepisodeTests/<Suite>/<test>` | 일부 테스트만 실행 |
 | `xcodebuild -project aepisode.xcodeproj -scheme aepisode -destination 'generic/platform=iOS Simulator' build` | 빌드 |
+| `node --test '.agents/hooks/test/*.test.mjs'` | 훅 테스트. 훅 스크립트나 훅 설정을 바꿨을 때 실행 |
 | `brew install swiftformat` | 포매터 준비. 수정 후 포맷 훅은 swiftformat이 필요합니다. Swift 파일을 고치기 전에 설치되어 있는지 확인하고, 없으면 사용자에게 설치할지 물은 뒤 허락받았을 때만 실행하세요 |
 
-- 외부 의존성이 없어 설치 명령은 없습니다.
-- 작업을 마치기 전에 전체 테스트(`scripts/test.sh`)와 빌드를 모두 실행하세요.
+- 앱에는 외부 의존성이 없어 설치 명령이 없습니다. 에이전트 훅은 Node.js가 필요합니다(`node --version`으로 확인).
+- Swift 코드나 프로젝트 설정을 바꿨으면 작업을 마치기 전에 전체 테스트(`scripts/test.sh`)와 빌드를 모두 실행하세요. 문서만 바꿨으면 가리키는 경로와 형식을 확인하는 것으로 대신합니다.
 - 표에 없는 명령으로 바꿔 실행하지 마세요. 명령이 실패하면 다른 명령을 추측하기 전에 실패 내용을 보고하세요.
 
 ## 행동 경계
@@ -63,7 +64,9 @@
 
 아래 경로의 파일은 열거나 검색하지 마세요. 셸 명령(`cat`, `grep` 등)으로 읽는 것도 포함합니다. 작업에 꼭 필요하면 이유를 말하고 사람에게 확인받으세요.
 
-`.env*`, `*.pem`, `*.key`, `*.p12`, `*.p8`, `.npmrc`, `*.mobileprovision`, `Secrets.xcconfig`
+`.env*`, `*.pem`, `*.key`, `*.p12`, `*.p8`, `.npmrc`, `*.mobileprovision`, `Secrets.xcconfig`, `GoogleService-Info.plist`
+
+비밀 값을 담는 설정 파일은 이름을 `Secrets.xcconfig`로 두세요. 다른 이름의 파일에 비밀 값을 넣으면 차단 목록에 걸리지 않습니다.
 
 ## 자료 조사
 
@@ -93,7 +96,7 @@
 
 ## 더 읽을 문서
 
-아래 상황이 되면 해당 문서를 먼저 읽고 따르세요. 자동으로 읽히지 않으므로 직접 열어야 합니다.
+아래 상황이 되면 해당 문서를 먼저 읽고 따르세요. Claude Code는 `.claude/rules/`의 문서를 해당 파일을 다룰 때 자동으로 불러오지만, 그 밖의 문서와 Codex에서는 직접 열어야 합니다.
 
 | 상황 | 문서 |
 | --- | --- |
@@ -101,7 +104,7 @@
 | `aepisode/Domain`의 Swift 파일을 만들거나 고칠 때 | `.claude/rules/domain.md` |
 | `aepisode/Data`의 Swift 파일을 만들거나 고칠 때 | `.claude/rules/data.md` |
 | Swift 코드를 작성·수정하거나 리뷰할 때(테스트 기준, 리뷰 체크리스트, 주석, 코드 구조) | `.claude/rules/quality.md` |
-| 커밋, 브랜치, PR을 만들 때 | `docs/agents/git.md` |
+| 커밋, 브랜치, 이슈, PR을 만들 때 | `docs/agents/git.md` |
 | 기능 구현, API 연동, 구조·기술 선택과 관련된 작업을 시작할 때 | `docs/README.md`의 "문서 목록"에서 관련 결정·명세·가이드·조사 문서를 찾아 읽기. 기존 문서와 다르게 가야 하면 먼저 알리세요 |
 | 문서를 새로 쓰거나 옮기거나 지울 때 | `docs/README.md`(무엇을 저장소에 두는지, 폴더, 형식) |
 | 훅이 작업을 막았을 때, 지침·훅·개인 설정을 고칠 때 | `docs/agents/harness.md` |
