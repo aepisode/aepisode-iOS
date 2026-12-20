@@ -26,7 +26,7 @@
 
 ## 로컬 DB (SQLiteData)
 
-- SwiftData 대신 골랐습니다(2026-12-21, SQLiteData 1.13.0). 조회 결과가 `struct`라서 Repository 뒤에 숨기기 쉽고, 화면 밖에서도 조회와 변경 감지를 쓸 수 있기 때문입니다.
+- 고른 이유는 `docs/decisions/2026-12-21-local-db-sqlite-data.md`에 있습니다.
 - DB는 `aepisode/Data/Database/AppDatabase.swift`의 `writer()`로만 엽니다. 처음 쓸 때 열리므로, 실패는 Repository가 오류로 넘겨 화면에서 다시 시도하게 합니다.
 - 테이블은 `DatabaseMigrator+App.swift`에 마이그레이션을 등록해 만듭니다. 배포한 마이그레이션은 고치지 말고 뒤에 새로 추가하고, 이전 버전 앱이 만든 DB를 새 빌드로 열어 확인합니다.
 - `@Table` 타입은 DTO처럼 Data 안에만 두고 Domain Entity로 바꿔 넘깁니다. 앱 타깃의 기본 격리가 MainActor이므로 `nonisolated`를 붙여 선언합니다(`@Table nonisolated struct …`). `@FetchAll`·`@FetchOne`은 화면이 DB에 직접 묶이므로 Presentation에서 쓰지 않습니다.
