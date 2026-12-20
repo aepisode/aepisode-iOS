@@ -1,0 +1,21 @@
+--min-version 0.64.8
+--swift-version 6.4
+--language-mode 5
+
+--indent 4
+--max-width 120
+--wrap-arguments before-first
+--wrap-parameters before-first
+
+# 편집할 때마다 포맷하므로, 본문을 쓰기 전에 함수의 매개변수 이름이 _로 바뀌지 않게 한다.
+--strip-unused-args closure-only
+
+# 공백이 든 테스트 이름은 -only-testing에 백틱까지 넣어야 하고, 빠뜨리면 0개를 실행하고도 성공으로 끝난다.
+--disable swiftTestingTestCaseNames
+
+--disable redundantReturn
+--enable isEmpty
+# 다른 파일에서 상속하는 부모 클래스에도 final을 붙이므로, 부모 클래스는 이름에 Base를 넣는다.
+--enable preferFinalClasses
+--enable wrapGuardStatementBodies
+--enable wrapIfStatementBodies
