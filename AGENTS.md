@@ -112,9 +112,9 @@
 | 테스트를 쓰거나, 테스트·빌드 실패를 보거나, 서명·capability를 다룰 때 | `.agents/agents/knowledge/mobile/ios-testing-build.md` |
 | 토큰·개인정보·앱 데이터를 저장하는 코드(Keychain, UserDefaults, SQLiteData)를 쓰거나 리뷰할 때 | `.agents/agents/knowledge/mobile/ios-data-security.md` |
 | 커밋, 브랜치, 이슈, PR을 만들 때 | `docs/agents/git.md` |
-| 기능 구현, API 연동, 구조·기술 선택과 관련된 작업을 시작할 때 | `docs/README.md`의 "문서 목록"에서 관련 명세·가이드·조사 문서를, `rg '^# ' docs/decisions`로 나온 제목에서 관련 결정 문서를 찾아 읽기. 기존 문서와 다르게 가야 하면 먼저 알리세요 |
+| 기능 구현, API 연동, 구조·기술 선택과 관련된 작업을 시작할 때 | `docs/agents/docs.md`의 "문서 목록"에서 관련 명세·가이드·조사 문서를, `rg '^# ' docs/decisions`로 나온 제목에서 관련 결정 문서를 찾아 읽기. 기존 문서와 다르게 가야 하면 먼저 알리세요 |
 | 작업 중 다른 기능의 코드를 쓰거나 고치는데 왜 이런 구조인지 코드만으로 알 수 없을 때 | 추측하지 말고 `docs/decisions/`에서 그 타입·파일·폴더 이름을 검색해(예: `rg AppNavigation docs/decisions`) 나온 결정 문서 |
-| 문서를 새로 쓰거나 옮기거나 지울 때 | `docs/README.md`(무엇을 저장소에 두는지, 폴더, 형식) |
+| 문서를 새로 쓰거나 옮기거나 지울 때 | `docs/agents/docs.md`(무엇을 저장소에 두는지, 폴더, 형식) |
 | 훅이 작업을 막았을 때, 지침·훅·개인 설정을 고칠 때 | `docs/agents/harness.md` |
 
-구조·기술 결정은 사용자가 말하지 않아도 `docs/decisions/`에 문서로 쓰세요. 그 밖에 문서로 남길 내용이 생기면 PR을 만들기 전에 한 번 물어보고, 승인받은 것만 쓰세요(기준은 `docs/README.md`의 "문서로 남길 때"). 코드를 바꿔 기존 문서와 어긋나게 되면 같은 PR에서 그 문서를 고치세요. 공개 저장소이므로 비밀 값, 개인 정보, 공개하면 안 되는 기획 내용은 문서에 적지 마세요.
+구조·기술 결정은 사용자가 말하지 않아도 `docs/decisions/`에 문서로 쓰세요. 그 밖에 문서로 남길 내용이 생기면 PR을 만들기 전에 한 번 물어보고, 승인받은 것만 쓰세요(기준은 `docs/agents/docs.md`의 "문서로 남길 때"). 코드를 바꿔 기존 문서와 어긋나게 되면 같은 PR에서 그 문서를 고치세요. 공개 저장소이므로 비밀 값, 개인 정보, 공개하면 안 되는 기획 내용은 문서에 적지 마세요.
