@@ -3,8 +3,8 @@
 // 응답 규약(두 도구 공통으로 쓰는 형식만 쓴다)
 // - 차단: 사유를 stderr에 쓰고 종료 코드 2. PreToolUse에서 도구 실행을 막고 사유가 모델에 전달된다.
 // - 모델에 안내 추가: stdout에 {"hookSpecificOutput":{"hookEventName", "additionalContext"}}. PreToolUse·SessionStart.
-// - 사용자에게 알림: stdout에 {"systemMessage"}. Stop.
-// stdout에는 JSON 객체 하나만 써야 하므로 addContext·notifyUser는 모아 두었다가 runHook이 끝날 때 한 번에 쓴다.
+// - 사용자에게 알림: stdout에 {"systemMessage"}.
+// stdout에는 JSON 객체 하나만 써야 하므로 알림은 모아 두었다가 runHook이 끝날 때 한 번에 쓴다.
 // hooks.config.json에 문제가 있으면 기본값으로 계속 판정하면서 사용자 알림과 모델 안내(차단 시에는 stderr)로 알린다.
 // 그 밖의 내부 오류는 작업을 막지 않도록(fail-open) 종료 코드 0으로 끝내고 사용자 알림만 남긴다.
 
@@ -126,7 +126,7 @@ export function toolCall(input) {
 }
 
 // runHook이 끝날 때 stdout에 한 번에 쓸 출력.
-const pending = { event: "", context: [], user: [], config: [] };
+const pending = { user: [], config: [] };
 // hookSpecificOutput.additionalContext를 받는 이벤트.
 const CONTEXT_EVENTS = new Set(["PreToolUse", "SessionStart"]);
 
@@ -136,29 +136,16 @@ export function block(reason) {
   process.exitCode = 2;
 }
 
-/** 모델 컨텍스트에 안내를 덧붙인다. userMessage를 주면 사용자 화면 알림도 함께 띄운다. 막지 않는다. runHook 안에서만 출력된다. */
-export function addContext(hookEventName, text, userMessage) {
-  pending.event = hookEventName;
-  pending.context.push(text);
-  if (userMessage) pending.user.push(userMessage);
-}
-
-/** 사용자 화면에 알림을 띄운다. 막지 않는다. runHook 안에서만 출력된다. */
-export function notifyUser(text) {
-  pending.user.push(text);
-}
-
-// 차단했으면 설정 경고를 차단 사유 뒤(stderr)에 붙인다. stdout JSON은 종료 코드 2에서 읽히지 않기 때문이다.
+// 차단했으면 설정 경고를 차단 사유 뒤(stderr)에 붙인다. 종료 코드 2에서는 Claude Code와 Codex 모두 stderr를 차단 사유로 쓴다.
 function flushOutput(eventName) {
   if (process.exitCode === 2) {
     if (pending.config.length > 0) process.stderr.write(`${pending.config.join("\n")}\n`);
     return;
   }
-  const event = pending.event || eventName;
-  const context = [...pending.context, ...(CONTEXT_EVENTS.has(event) ? pending.config : [])];
+  const context = CONTEXT_EVENTS.has(eventName) ? pending.config : [];
   const user = [...pending.config, ...pending.user];
   const output = {};
-  if (context.length > 0) output.hookSpecificOutput = { hookEventName: event, additionalContext: context.join("\n\n") };
+  if (context.length > 0) output.hookSpecificOutput = { hookEventName: eventName, additionalContext: context.join("\n\n") };
   if (user.length > 0) output.systemMessage = user.join("\n");
   if (Object.keys(output).length > 0) process.stdout.write(JSON.stringify(output));
 }

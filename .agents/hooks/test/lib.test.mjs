@@ -5,8 +5,7 @@ import { join } from "node:path";
 import { toolCall } from "../lib/hook-io.mjs";
 import { commandSegments, parseShell } from "../lib/shell-command.mjs";
 import { matchesGlob, loadConfig, readConfig, isUnset, splitCommand } from "../lib/config.mjs";
-import { currentTurnToolCalls } from "../lib/transcript.mjs";
-import { HOOKS_DIR, withTempDir, claudeInput, codexInput, patch, writeJsonl, claudeLog, codexLog } from "./helpers.mjs";
+import { HOOKS_DIR, withTempDir, claudeInput, codexInput, patch } from "./helpers.mjs";
 
 test("toolCall: Claude Bash는 shell로, command를 세그먼트로 나눈다", () => {
   const call = toolCall(claudeInput("Bash", { command: "cd app && FOO=1 pnpm test | tail" }));
@@ -266,42 +265,4 @@ test("isUnset·splitCommand: 채우지 않은 자리와 빈 값은 설정 안 �
   assert.ok(!isUnset("pnpm prettier --write"));
   assert.deepEqual(splitCommand("pnpm  prettier --write"), ["pnpm", "prettier", "--write"]);
   assert.deepEqual(splitCommand("{{" + "hooks.formatter}}"), []);
-});
-
-test("currentTurnToolCalls: Claude 기록에서 마지막 사용자 입력 이후 호출만 돌려준다(도구 결과는 턴 경계가 아님)", () => {
-  withTempDir((dir) => {
-    const path = writeJsonl(join(dir, "c.jsonl"), [
-      claudeLog.user(),
-      claudeLog.tool("Bash", { command: "old" }),
-      claudeLog.user(),
-      claudeLog.tool("Edit", { file_path: "a.ts" }),
-      claudeLog.result(),
-      claudeLog.tool("Bash", { command: "pnpm test" }),
-    ]);
-    assert.deepEqual(
-      currentTurnToolCalls(path).map((c) => c.tool_name),
-      ["Edit", "Bash"],
-    );
-  });
-});
-
-test("currentTurnToolCalls: Codex 기록의 function_call·custom_tool_call을 읽고, 깨진 줄은 건너뛴다", () => {
-  withTempDir((dir) => {
-    const path = join(dir, "x.jsonl");
-    writeFileSync(
-      path,
-      [codexLog.user(), codexLog.custom("apply_patch", patch("a.ts")), codexLog.fn("exec_command", { cmd: "pnpm test" })]
-        .map((e) => JSON.stringify(e))
-        .join("\n") + "\n{broken\n",
-    );
-    const calls = currentTurnToolCalls(path);
-    assert.deepEqual(calls.map((c) => c.tool_name), ["apply_patch", "exec_command"]);
-    assert.equal(calls[1].tool_input.cmd, "pnpm test");
-  });
-});
-
-test("currentTurnToolCalls: 기록이 없거나 경로가 아니면 빈 배열", () => {
-  assert.deepEqual(currentTurnToolCalls("/no/such/file.jsonl"), []);
-  assert.deepEqual(currentTurnToolCalls(undefined), []);
-  assert.deepEqual(currentTurnToolCalls("/x/rollout.jsonl.zst"), []);
 });

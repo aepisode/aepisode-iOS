@@ -97,7 +97,7 @@ export function readConfig() {
   }
   if (warnings.length > 0) {
     warnings[0].message +=
-      " 모든 훅이 기본값으로 동작해 팀 설정(위험 명령 차단 모드, 추가 비밀 파일 패턴, 패키지 매니저 고정 등)이 적용되지 않습니다. 파일을 고치세요.";
+      " 모든 훅이 기본값으로 동작해 팀 설정(비밀 파일 패턴, 포매터 명령 등)이 적용되지 않습니다. 파일을 고치세요.";
   }
   const config = {};
   for (const [section, value] of Object.entries(file)) if (!(section in DEFAULTS)) config[section] = value;

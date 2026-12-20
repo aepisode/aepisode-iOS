@@ -30,7 +30,7 @@
 | `scripts/test.sh` | 전체 테스트 1회 실행. 켜져 있는 iPhone 시뮬레이터를, 없으면 설치된 첫 iPhone 시뮬레이터를 골라 테스트합니다 |
 | `scripts/test.sh -only-testing:aepisodeTests/<Suite>/<test>` | 일부 테스트만 실행 |
 | `xcodebuild -project aepisode.xcodeproj -scheme aepisode -destination 'generic/platform=iOS Simulator' build` | 빌드 |
-| `node --test '.agents/hooks/test/*.test.mjs'` | 훅 테스트. 훅 스크립트나 훅 설정을 바꿨을 때 실행 |
+| `node --test '.agents/hooks/test/*.test.mjs'` | 훅 테스트. 훅 스크립트나 훅 설정, 비밀 값 파일 목록(아래 "읽지 않는 경로", `.gitignore`)을 바꿨을 때 실행 |
 | `brew install swiftformat` | 포매터 준비. 수정 후 포맷 훅은 swiftformat이 필요합니다. Swift 파일을 고치기 전에 설치되어 있는지 확인하고, 없으면 사용자에게 설치할지 물은 뒤 허락받았을 때만 실행하세요 |
 
 - 앱의 외부 의존성은 로컬 DB용 SQLiteData 하나이고, Xcode가 자동으로 내려받습니다. 처음 빌드하거나 버전이 바뀌어 매크로 승인 오류가 나면, 사람이 Xcode에서 빌드해 오류를 누르고 Trust & Enable을 선택해야 합니다. 에이전트는 `-skipMacroValidation`으로 건너뛰지 말고 사용자에게 알리세요.
@@ -51,7 +51,7 @@
 
 ### 먼저 묻기 (Ask first)
 
-- 커밋, 푸시, PR·이슈 생성. 요청받지 않았으면 하지 말고 제안만 하세요. 요청받은 단계는 다시 묻지 않고 진행합니다("커밋해 줘"는 커밋까지, "PR 올려 줘"는 push와 PR 생성까지). 예외로, 문서로 남길 내용이 있으면 PR을 만들기 전에 한 번 묻습니다(아래 "더 읽을 문서" 끝).
+- 커밋, 푸시, PR·이슈 생성. 요청받지 않았으면 하지 말고 제안만 하세요. 요청받은 단계는 다시 묻지 않고 진행합니다("커밋해 줘"는 커밋까지, "PR 올려 줘"는 push와 PR 생성까지). 문서를 남길지 묻는 것만 예외입니다(`docs/agents/docs.md`의 "문서로 남길 때").
 - 병합, 브랜치 삭제, 강제 푸시, `git reset --hard`, `git rebase`. 매번 따로 승인받습니다.
 - 의존성 추가·삭제·버전 변경
 - 공개 API, 데이터베이스 스키마, 빌드·배포 설정 변경
@@ -117,4 +117,4 @@
 | 문서를 새로 쓰거나 옮기거나 지울 때 | `docs/agents/docs.md`(무엇을 저장소에 두는지, 폴더, 형식) |
 | 훅이 작업을 막았을 때, 지침·훅·개인 설정을 고칠 때 | `docs/agents/harness.md` |
 
-구조·기술 결정은 사용자가 말하지 않아도 `docs/decisions/`에 문서로 쓰세요. 그 밖에 문서로 남길 내용이 생기면 PR을 만들기 전에 한 번 물어보고, 승인받은 것만 쓰세요(기준은 `docs/agents/docs.md`의 "문서로 남길 때"). 코드를 바꿔 기존 문서와 어긋나게 되면 같은 PR에서 그 문서를 고치세요. 공개 저장소이므로 비밀 값, 개인 정보, 공개하면 안 되는 기획 내용은 문서에 적지 마세요.
+구조나 기술을 골랐거나 문서로 남길 내용이 생기면 `docs/agents/docs.md`의 "문서로 남길 때"를 따르고, 코드를 바꿔 기존 문서와 어긋나게 되면 같은 PR에서 그 문서를 고치세요. 공개 저장소이므로 비밀 값, 개인 정보, 공개하면 안 되는 기획 내용은 문서에 적지 마세요.

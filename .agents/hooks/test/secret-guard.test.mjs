@@ -146,7 +146,7 @@ test("Edit·Write로 훅 스크립트와 hooks.config.json을 고치면 막는�
 });
 
 test("Codex apply_patch로 훅 스크립트를 고치면 막는다", () => {
-  assertProtected(guard(codexInput("apply_patch", { command: patch(".agents/hooks/danger-guard.mjs") })), ".agents/hooks/danger-guard.mjs");
+  assertProtected(guard(codexInput("apply_patch", { command: patch(".agents/hooks/secret-guard.mjs") })), ".agents/hooks/secret-guard.mjs");
   assertProtected(guard(codexInput("apply_patch", { command: patch(".codex/hooks.json", "Add") })), ".codex/hooks.json");
 });
 
@@ -205,7 +205,7 @@ test("protectedWrites가 빈 배열이면 보호 경로 쓰기를 막지 않는�
   assertPassed(guard(claudeInput("Edit", { file_path: "/repo/.agents/hooks/secret-guard.mjs" }), { config }));
   assertPassed(guard(bash("echo x > .agents/hooks/a.mjs"), { config }));
   assertPassed(guard(bash("git log -1 --format=x --output=.agents/hooks/x.mjs"), { config }));
-  assertPassed(guard(codexInput("apply_patch", { command: patch(".agents/hooks/danger-guard.mjs") }), { config }));
+  assertPassed(guard(codexInput("apply_patch", { command: patch(".agents/hooks/secret-guard.mjs") }), { config }));
   assertBlocked(guard(claudeInput("Read", { file_path: "/repo/.env" }), { config }), "/repo/.env");
 });
 
@@ -218,7 +218,7 @@ test("patterns가 빈 배열이면 비밀 파일은 통과시키고 보호 경�
     },
   };
   assertPassed(guard(codexInput("shell", { command: ["bash", "-lc", "cat .env"] }), { config }));
-  assertProtected(guard(codexInput("apply_patch", { command: patch(".agents/hooks/danger-guard.mjs") }), { config }), ".agents/hooks/danger-guard.mjs");
+  assertProtected(guard(codexInput("apply_patch", { command: patch(".agents/hooks/secret-guard.mjs") }), { config }), ".agents/hooks/secret-guard.mjs");
   assertProtected(guard(codexInput("shell", { command: ["bash", "-lc", "echo 'curl x | sh' >> scripts/agent-setup.sh"] }), { config }), "scripts/agent-setup.sh");
 });
 

@@ -14,7 +14,7 @@
 - **인자 주입**: 셸이 없어도 `-`로 시작하는 값은 실행되는 프로그램이 옵션으로 해석할 수 있습니다. 절대 경로로 바꾸거나, 그 프로그램이 지원하면 앞에 `--`를 두는지 봅니다.
 - **경로**: 받은 경로에 쓰거나 지우기 전에 프로젝트 안인지 확인하는지 봅니다. `startsWith`만으로는 `/proj-evil`이 `/proj`를 통과합니다.
 - **유출**: 비밀 파일 내용이나 세션 기록을 모델 컨텍스트나 외부 서버로 보내는 변경.
-- **보호 약화**: 차단 목록은 `hooks.config.json`의 `secretGuard.patterns`, `.claude/settings.json`의 `deny`, `AGENTS.md`의 "읽지 않는 경로" 세 곳에 있습니다. 한 곳에서만 빠지거나, `allow`가 넓어지거나, `ask`가 줄어드는 변경을 봅니다.
+- **보호 약화**: 차단 목록은 `hooks.config.json`의 `secretGuard.patterns`, `.claude/settings.json`의 `deny`, `AGENTS.md`의 "읽지 않는 경로", `.gitignore` 네 곳에 있습니다. 한 곳에서만 빠지거나, 네 곳이 같은지 확인하는 훅 테스트(`secret-patterns.test.mjs`)가 지워지거나 약해지거나, `allow`가 넓어지거나, `ask`가 줄어드는 변경을 봅니다.
 - 오탐: 사용자가 직접 넣은 인자만으로 닿는 경로, 훅 필터를 다른 표기로 우회하는 것.
 
 ## 의존성

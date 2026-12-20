@@ -4,7 +4,7 @@
 - 확인일: 2026-12-21(Xcode 27.3, iOS 27.3 SDK)
 - 출처: https://developer.apple.com/documentation/security/restricting-keychain-item-accessibility , https://developer.apple.com/documentation/security/ksecattraccessibleafterfirstunlock , https://developer.apple.com/documentation/security/errsecduplicateitem , https://developer.apple.com/forums/thread/802755 (첫 잠금 해제 전 실행) , https://github.com/pointfreeco/sqlite-data/blob/1.13.0/Sources/SQLiteData/Documentation.docc/Articles/PreparingDatabase.md , https://swiftpackageindex.com/groue/grdb.swift/v7.12.1/documentation/grdb/migrations
 
-저장 코드는 `aepisode/Data`에 둡니다(`.claude/rules/data.md`).
+저장 코드는 `aepisode/Data`에 둡니다(`AGENTS.md` "저장소 구조").
 
 ## 어디에 저장하나
 
@@ -33,3 +33,7 @@
 - `@Dependency(\.defaultDatabase)`는 쓰지 않습니다. DB는 `DIContainer`가 Repository에 넘깁니다.
 - 테스트와 미리보기에는 `AppDatabase.inMemory()`를 씁니다.
 - SQL에 값을 문자열로 이어 붙이지 말고 인자로 넘깁니다. 동화 내용과 아이 이름이 남을 수 있으니 SQL 로그를 켠 채 배포하지 않습니다.
+- `DatabaseError`에는 SQL과 테이블·컬럼 이름이 들어 있습니다. Repository에서 앱 오류로 바꿔 넘기고, 화면이나 오류 수집 도구에 그대로 넘기지 않습니다.
+- 스키마가 바뀌면 DB를 지우는 `eraseDatabaseOnSchemaChange`는 출시 빌드에 켜지 않습니다. 사용자의 동화가 지워집니다.
+- 전체 삭제 기능은 DB 파일과 함께 `-wal`, `-shm` 파일, DB 밖에 저장한 그림·음성 파일까지 지웁니다.
+- DB 파일의 보호 등급과 백업 포함 여부는 아직 정하지 않았습니다. 아이 이름이나 동화를 저장하는 기능을 만들기 전에 사용자에게 물어 정하고 결정 문서로 남깁니다. 설정은 DB를 처음 열기 전에 `Database` 폴더에 겁니다.
