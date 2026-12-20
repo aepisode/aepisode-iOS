@@ -6,6 +6,7 @@
 
 - `AGENTS.md`가 팀 공용 지침의 원본입니다. Codex는 이 파일을 직접 읽고, Claude Code는 `CLAUDE.md`의 `@AGENTS.md`로 가져옵니다. 공용 규칙은 `CLAUDE.md`가 아니라 `AGENTS.md`에 쓰세요.
 - 세부 규칙은 `docs/agents/`와 `.claude/rules/`에 나눠 두고(문서 전체 규칙과 목록은 `docs/README.md`), `AGENTS.md`의 "더 읽을 문서" 표가 언제 읽을지 알려 줍니다. `.claude/rules/`의 규칙 문서를 더하거나 옮기면 `AGENTS.md`의 표를, `docs/` 아래 문서를 더하거나 옮기면 `docs/README.md`의 "문서 목록"을 함께 고치세요.
+- Codex는 이 저장소를 신뢰 등록해야 `.codex/`의 팀 역할과 설정을 읽습니다. 등록하지 않으면 `AGENTS.md`와 스킬만 읽고, 같은 이름의 개인 역할이 있으면 그것을 씁니다. 저장소 폴더에서 `codex`를 처음 실행할 때 묻는 신뢰 여부에 동의하면 됩니다. 훅은 따로 신뢰 등록합니다.
 - 저장소에 `AGENTS.override.md`를 두지 마세요. Codex가 `AGENTS.md` 대신 그 파일을 읽습니다. 실수로 만들면 `git status`에 보이도록 `.gitignore`에 넣지 않았습니다.
 - 스킬 원본은 `.agents/skills/`이고 `.claude/skills`는 그 폴더를 가리키는 링크입니다. 하위 에이전트 역할 원본은 `.agents/agents/`입니다.
 - 지식 문서는 `.agents/agents/knowledge/`에 있습니다. `mobile/`은 구현과 리뷰에 함께 쓰므로 `AGENTS.md`의 "더 읽을 문서" 표가, `review/`와 `security/`는 리뷰어만 쓰므로 각 역할 파일이 언제 읽을지 알려 줍니다. 문서를 더하거나 옮기면 그 안내도 함께 고치세요.
