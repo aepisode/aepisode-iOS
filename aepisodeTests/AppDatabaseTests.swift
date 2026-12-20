@@ -53,6 +53,36 @@ struct AppDatabaseTests {
         #expect(try await fetchNotes(from: database) == ["안녕"])
     }
 
+    @Test func 마이그레이션이_실패하면_이전_데이터를_지키고_원인이_없어지면_이어서_한다() async throws {
+        let directory = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let blocker = directory.appending(path: "blocked")
+        try Data().write(to: blocker)
+        var migrator = DatabaseMigrator()
+        migrator.registerMigration("1") { db in
+            try db.execute(sql: "CREATE TABLE note (text TEXT NOT NULL)")
+            try db.execute(sql: "INSERT INTO note (text) VALUES ('이전 데이터')")
+        }
+        migrator.registerMigration("2") { db in
+            try db.execute(sql: "INSERT INTO note (text) VALUES ('새 데이터')")
+            if FileManager.default.fileExists(atPath: blocker.path(percentEncoded: false)) {
+                throw MigrationError()
+            }
+        }
+        let fileURL = directory.appending(path: "test.sqlite")
+        let database = AppDatabase(fileURL: fileURL, migrator: migrator)
+
+        for _ in 1 ... 2 {
+            await #expect(throws: MigrationError.self) {
+                _ = try await database.writer()
+            }
+        }
+        #expect(try await fetchNotes(from: AppDatabase(fileURL: fileURL, migrator: DatabaseMigrator())) == ["이전 데이터"])
+
+        try FileManager.default.removeItem(at: blocker)
+        #expect(try await fetchNotes(from: database) == ["이전 데이터", "새 데이터"])
+    }
+
     @Test func 파일_DB와_메모리_DB에서_canonical_정렬을_쓸_수_있다() async throws {
         let directory = try makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -88,3 +118,5 @@ struct AppDatabaseTests {
         }
     }
 }
+
+private struct MigrationError: Error {}

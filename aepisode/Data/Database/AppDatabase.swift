@@ -11,9 +11,11 @@ import SQLiteData
 /// 처음 쓸 때 DB를 열고 마이그레이션한다. 실패하면 오류를 던지고, 다음 호출에서 다시 시도한다.
 actor AppDatabase {
     private let connect: @Sendable () throws -> any DatabaseWriter
+    private let migrator: DatabaseMigrator
     private var openedWriter: any DatabaseWriter?
 
-    init(fileURL: URL) {
+    init(fileURL: URL, migrator: DatabaseMigrator = .app) {
+        self.migrator = migrator
         connect = {
             try FileManager.default.createDirectory(
                 at: fileURL.deletingLastPathComponent(),
@@ -25,6 +27,7 @@ actor AppDatabase {
 
     private init(connect: @escaping @Sendable () throws -> any DatabaseWriter) {
         self.connect = connect
+        migrator = .app
     }
 
     static func live() -> AppDatabase {
@@ -40,7 +43,7 @@ actor AppDatabase {
             return openedWriter
         }
         let writer = try connect()
-        try DatabaseMigrator.app.migrate(writer)
+        try migrator.migrate(writer)
         openedWriter = writer
         return writer
     }
