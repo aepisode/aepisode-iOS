@@ -221,7 +221,7 @@ if (isDirectRun(import.meta.url)) {
       const harnessFile = findProtectedWrite(input, config.secretGuard);
       if (!harnessFile) return;
       block(
-        `[secret-guard] 하네스 훅·설정 파일(${harnessFile})은 에이전트가 고치지 않습니다. 사람이 직접 고치거나, 주문서를 고쳐 하네스를 다시 제작하세요.`,
+        `[secret-guard] 보호 대상 파일(${harnessFile})은 에이전트가 고치지 않습니다. 필요한 변경 내용을 사용자에게 알리고, 사람이 직접 고쳐 PR로 올리게 하세요(docs/agents/harness.md).`,
       );
     },
     { configSection: "secretGuard" },

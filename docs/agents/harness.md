@@ -5,17 +5,19 @@
 ## 지시 파일
 
 - `AGENTS.md`가 팀 공용 지침의 원본입니다. Codex는 이 파일을 직접 읽고, Claude Code는 `CLAUDE.md`의 `@AGENTS.md`로 가져옵니다. 공용 규칙은 `CLAUDE.md`가 아니라 `AGENTS.md`에 쓰세요.
-- 세부 규칙은 `docs/agents/`와 `.claude/rules/`에 나눠 두고(문서 전체 규칙과 목록은 `docs/README.md`), `AGENTS.md`의 "더 읽을 문서" 표가 언제 읽을지 알려 줍니다. 문서를 더하거나 옮기면 그 표도 함께 고치세요.
-- 저장소에 `AGENTS.override.md`를 두지 마세요. Codex가 `AGENTS.md` 대신 그 파일을 읽습니다.
+- 세부 규칙은 `docs/agents/`와 `.claude/rules/`에 나눠 두고(문서 전체 규칙과 목록은 `docs/README.md`), `AGENTS.md`의 "더 읽을 문서" 표가 언제 읽을지 알려 줍니다. `.claude/rules/`의 규칙 문서를 더하거나 옮기면 `AGENTS.md`의 표를, `docs/` 아래 문서를 더하거나 옮기면 `docs/README.md`의 "문서 목록"을 함께 고치세요.
+- 저장소에 `AGENTS.override.md`를 두지 마세요. Codex가 `AGENTS.md` 대신 그 파일을 읽습니다. 실수로 만들면 `git status`에 보이도록 `.gitignore`에 넣지 않았습니다.
 - 스킬 원본은 `.agents/skills/`이고 `.claude/skills`는 그 폴더를 가리키는 링크입니다. 하위 에이전트 역할 원본은 `.agents/agents/`입니다.
 
 ## 훅
 
 아래 훅을 Claude Code와 Codex에 함께 등록합니다. 스크립트 원본은 `.agents/hooks/`, 팀 값은 `.agents/hooks/hooks.config.json`입니다.
 
+훅은 Node.js로 실행합니다. `node --version`이 실패하는 환경에서는 훅이 하나도 동작하지 않아 비밀 파일 보호도 꺼집니다. Node가 없으면 사용자에게 알리고 설치를 안내하세요.
+
 | 훅 | 언제 | 하는 일 |
 | --- | --- | --- |
-| `secret-guard` | 도구 실행 전(PreToolUse) | 비밀 값 파일(`AGENTS.md`의 "읽지 않는 경로")을 읽거나 고치는 호출과, 훅·설정 파일(`.agents/hooks/`, `.claude/settings.json`, `.codex/hooks.json` 등)에 쓰는 호출을 막습니다 |
+| `secret-guard` | 도구 실행 전(PreToolUse) | 비밀 값 파일(`AGENTS.md`의 "읽지 않는 경로")을 읽거나 고치는 호출과, `hooks.config.json`의 `protectedWrites`에 적은 파일에 쓰는 호출을 막습니다(지금은 비워 두어 쓰기 차단은 꺼져 있습니다) |
 | `danger-guard` | 셸 명령 실행 전(PreToolUse) | `rm -rf`, `git push --force`, `git reset --hard` 같은 되돌리기 어려운 명령을 찾아 경고합니다(막지 않음) |
 | `format-on-edit` | 파일 수정 후(PostToolUse) | 고친 `.swift` 파일에 `swiftformat`을 실행합니다(막지 않음) |
 | `stop-check` | 응답을 마칠 때(Stop) | 코드 파일을 고친 뒤 `scripts/test.sh`를 실행한 기록이 없으면 경고합니다(막지 않음) |
@@ -26,12 +28,13 @@
 ## 고치는 방법
 
 - 지침, 스킬, 규칙 문서는 일반 코드처럼 브랜치에서 고쳐 PR로 올립니다.
-- 훅 스크립트와 설정 파일(`.agents/hooks/`, `.claude/settings.json`, `.codex/hooks.json`)은 `secret-guard`가 에이전트의 쓰기를 막습니다. 사람이 직접 고쳐 PR로 올리세요.
+- 훅 스크립트, 설정 파일, 권한 규칙, 실행 스크립트(`.agents/hooks/`, `.claude/settings.json`, `.claude/settings.local.json`, `.codex/hooks.json`, `.codex/config.toml`, `.codex/rules/`, `scripts/`)와 스킬·하위 에이전트 파일(`.agents/skills/`, `.agents/agents/`, `.claude/agents/`)은 고치기 전에 확인을 받습니다. 승인 없이 실행되거나 확인 규칙을 정하는 파일이기 때문입니다. Claude Code는 확인 창을 띄우고(`.claude/settings.json`의 `ask`), Codex에는 같은 확인이 없으므로 Codex에서는 고치기 전에 바꿀 내용을 사용자에게 먼저 보여 주세요.
+- 훅은 에이전트의 실수를 줄이는 장치이고 보안 경계가 아닙니다. MCP 도구로 읽고 쓰는 것은 훅이 검사하지 않으므로, 파일을 쓰는 MCP 도구를 자동 허용해 두지 마세요.
 - 팀 공용 파일을 개인 취향에 맞추려고 고치지 마세요.
 
 ## 개인 설정
 
 개인 설정은 다음 위치에 두세요. 모두 커밋되지 않습니다.
 
-- Claude Code: 저장소 루트의 `CLAUDE.local.md`(개인 지침), `.claude/settings.local.json`(개인 권한·설정)
+- Claude Code: 저장소 루트의 `CLAUDE.local.md`(개인 지침), `.claude/settings.local.json`(개인 권한·설정. 에이전트가 고칠 수 없으므로 직접 편집합니다)
 - Codex: 사용자 전역 `~/.codex/AGENTS.md`

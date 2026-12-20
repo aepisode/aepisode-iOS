@@ -10,7 +10,7 @@ export const HOOKS_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // 설정 파일이 없거나 항목이 빠졌을 때 쓰는 값. 팀 값은 hooks.config.json이 원본이다.
 const DEFAULTS = {
   secretGuard: {
-    // 06 boundaries 칸 secret-patterns의 기본값과 같다.
+    // hooks.config.json에 값이 없을 때 쓰는 기본 비밀 값 패턴.
     patterns: [".env*", "*.pem", "*.key", "*.p12", "*.p8", ".npmrc"],
     allow: [".env.example", ".env.sample", ".env.template"],
     // 에이전트가 쓰지 못하게 할 하네스 훅·설정 파일(프로젝트 루트 기준). 빈 배열이면 이 보호를 끈다.

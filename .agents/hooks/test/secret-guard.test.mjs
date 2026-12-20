@@ -132,7 +132,7 @@ const guard = (input, options = {}) => runHook(SCRIPT, input, { ...ROOT_ENV, ...
 
 function assertProtected(result, path) {
   assert.equal(result.code, 2, result.stderr);
-  assert.match(result.stderr, /하네스 훅·설정 파일/);
+  assert.match(result.stderr, /보호 대상 파일/);
   assert.ok(result.stderr.includes(`(${path})`), result.stderr);
   assert.doesNotMatch(result.stderr, /비밀 값 파일/);
 }
