@@ -2,7 +2,7 @@
 name: Feat
 about: 기능 추가, 화면·API 연동
 title: "[Feat] "
-labels: '✨ Feature'
+labels: '✨ Feat'
 assignees: ''
 
 ---
