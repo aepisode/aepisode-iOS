@@ -1,15 +1,15 @@
 # Codex 명령 규칙입니다. 고칠 때는 AGENTS.md "행동 경계"와 함께 PR로 고치세요.
 # AGENTS.md "행동 경계" 절의 git 항목 중 명령 앞부분으로 표현할 수 있는 것만 옮겼습니다.
 # prefix_rule은 명령 토큰의 앞부분이 정확히 일치할 때만 적용됩니다.
-# `git push origin main --force`처럼 플래그가 뒤에 오는 형태는 `git push` 규칙으로만 잡힙니다.
+# `git push origin main --force`처럼 플래그가 뒤에 오는 형태는 잡지 못하므로 AGENTS.md 지시문으로 지킵니다.
 # 비밀 값 읽기와 보호 파일 수정은 이 파일로 막을 수 없고, secret-guard 훅(.codex/hooks.json)이 맡습니다.
 
 prefix_rule(
-    pattern = ["git", "push"],
+    pattern = ["git", "push", ["--force", "-f", "--force-with-lease", "--delete"]],
     decision = "prompt",
-    justification = "원격 저장소에 올립니다. 사람의 확인이 필요합니다.",
-    match = [["git", "push"], ["git", "push", "--force", "origin", "main"]],
-    not_match = [["git", "pull"]],
+    justification = "원격 이력을 덮어쓰거나 원격 브랜치를 지웁니다. 매번 따로 승인받아야 합니다.",
+    match = [["git", "push", "--force", "origin", "main"]],
+    not_match = [["git", "push", "origin", "HEAD"]],
 )
 
 prefix_rule(
@@ -45,17 +45,9 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["gh", ["pr", "issue"], ["create", "merge", "close"]],
+    pattern = ["gh", ["pr", "issue"], ["merge", "close"]],
     decision = "prompt",
-    justification = "PR·이슈를 만들거나 닫거나 병합합니다. 사람이 요청한 뒤에만 실행합니다.",
-    match = [["gh", "pr", "create"], ["gh", "pr", "merge", "12"], ["gh", "issue", "close", "3"]],
-    not_match = [["gh", "pr", "view", "12"], ["gh", "issue", "list"]],
-)
-
-prefix_rule(
-    pattern = ["git", ["switch", "checkout"], ["-c", "-b"]],
-    decision = "prompt",
-    justification = "새 브랜치를 만듭니다. 사람의 확인이 필요합니다.",
-    match = [["git", "switch", "-c", "feat/x"], ["git", "checkout", "-b", "feat/x"]],
-    not_match = [["git", "switch", "main"]],
+    justification = "PR·이슈를 닫거나 병합합니다. 사람의 확인이 필요합니다.",
+    match = [["gh", "pr", "merge", "12"], ["gh", "issue", "close", "3"]],
+    not_match = [["gh", "pr", "create"], ["gh", "issue", "create"]],
 )
