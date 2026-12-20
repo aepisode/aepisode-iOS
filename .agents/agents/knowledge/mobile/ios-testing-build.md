@@ -26,6 +26,7 @@
 
 ## 서명과 무료 Apple 계정
 
+- 팀 ID는 `Config/Local.xcconfig`에 적습니다(`cp Config/Local.xcconfig.example Config/Local.xcconfig`). Git에 올리지 않는 개인 파일입니다. Xcode에서 팀을 고르면 `project.pbxproj`에 `DEVELOPMENT_TEAM`이 기록되므로, 그 변경은 커밋하지 않습니다. 시뮬레이터에는 필요 없습니다.
 - 무료 계정에서 쓸 수 없는 capability: 푸시, Associated Domains(유니버설 링크), Sign in with Apple, 인앱 결제, iCloud 등. Keychain Sharing, App Groups, Background Modes는 쓸 수 있습니다.
 - 위 기능이 필요하면 코드와 entitlement는 작성하고 실기기 확인은 못 했다고 보고합니다. 서명 오류를 없애려고 entitlement를 지우지 마세요. 기능이 조용히 사라집니다.
 - 무료 계정으로 설치한 앱은 7일 뒤 만료되어 다시 빌드해 설치해야 합니다.

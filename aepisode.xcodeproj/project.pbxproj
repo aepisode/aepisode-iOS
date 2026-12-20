@@ -19,6 +19,7 @@
 /* Begin PBXFileReference section */
 		C26EDA0000000817420EF218 /* aepisode.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = aepisode.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C26EDA000000002117420EF218 /* aepisodeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = aepisodeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C26EDA00000000B117420EF2 /* Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -55,6 +56,7 @@
 		C26EDA0000000117420EF218 = {
 			isa = PBXGroup;
 			children = (
+				C26EDA00000000B017420EF2 /* Config */,
 				C26EDA0000000A17420EF218 /* aepisode */,
 				C26EDA000000002217420EF218 /* aepisodeTests */,
 				C26EDA0000000917420EF218 /* Products */,
@@ -68,6 +70,14 @@
 				C26EDA000000002117420EF218 /* aepisodeTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		C26EDA00000000B017420EF2 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				C26EDA00000000B117420EF2 /* Shared.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -202,6 +212,7 @@
 /* Begin XCBuildConfiguration section */
 		C26EDA0000000B17420EF218 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = C26EDA00000000B117420EF2 /* Shared.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -265,6 +276,7 @@
 		};
 		C26EDA0000000C17420EF218 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = C26EDA00000000B117420EF2 /* Shared.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;

@@ -1,0 +1,2 @@
+// 물음표를 빼면 Local.xcconfig를 만들지 않은 환경에서 빌드가 실패한다.
+#include? "Local.xcconfig"
