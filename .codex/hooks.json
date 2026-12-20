@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "",
+        "hooks": [
+          { "type": "command", "command": "node \"$(git rev-parse --show-toplevel)/.agents/hooks/secret-guard.mjs\"", "timeout": 10 },
+          { "type": "command", "command": "node \"$(git rev-parse --show-toplevel)/.agents/hooks/danger-guard.mjs\"", "timeout": 10 }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "",
+        "hooks": [
+          { "type": "command", "command": "node \"$(git rev-parse --show-toplevel)/.agents/hooks/format-on-edit.mjs\"", "timeout": 60 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          { "type": "command", "command": "node \"$(git rev-parse --show-toplevel)/.agents/hooks/stop-check.mjs\"", "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}
