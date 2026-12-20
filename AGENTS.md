@@ -104,7 +104,7 @@
 | `aepisode/Presentation`의 Swift 파일을 만들거나 고칠 때 | `.claude/rules/presentation.md` |
 | `aepisode/Domain`의 Swift 파일을 만들거나 고칠 때 | `.claude/rules/domain.md` |
 | `aepisode/Data`의 Swift 파일을 만들거나 고칠 때 | `.claude/rules/data.md` |
-| Swift 코드를 작성·수정하거나 리뷰할 때(테스트 기준, 리뷰 체크리스트, 주석, 코드 구조) | `.claude/rules/quality.md` |
+| Swift 코드를 작성·수정하거나 리뷰할 때(테스트 기준, 리뷰 체크리스트, 주석, 코드 구조, 코드 스타일) | `.claude/rules/quality.md` |
 | Swift 동시성 코드(async/await, actor, `Task`, 액터 격리)를 쓰거나 리뷰할 때 | `.agents/agents/knowledge/mobile/swift-concurrency.md` |
 | SwiftUI 화면의 상태·내비게이션·URL 진입을 만들거나 리뷰할 때 | `.agents/agents/knowledge/mobile/swiftui-state.md` |
 | 테스트를 쓰거나, 테스트·빌드 실패를 보거나, 서명·capability를 다룰 때 | `.agents/agents/knowledge/mobile/ios-testing-build.md` |

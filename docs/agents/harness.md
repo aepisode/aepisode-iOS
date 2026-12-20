@@ -21,7 +21,7 @@
 | --- | --- | --- |
 | `secret-guard` | 도구 실행 전(PreToolUse) | 비밀 값 파일(`AGENTS.md`의 "읽지 않는 경로")을 읽거나 고치는 호출과, `hooks.config.json`의 `protectedWrites`에 적은 파일에 쓰는 호출을 막습니다(지금은 비워 두어 쓰기 차단은 꺼져 있습니다) |
 | `danger-guard` | 셸 명령 실행 전(PreToolUse) | `rm -rf`, `git push --force`, `git reset --hard` 같은 되돌리기 어려운 명령을 찾아 경고합니다(막지 않음) |
-| `format-on-edit` | 파일 수정 후(PostToolUse) | 고친 `.swift` 파일에 `swiftformat`을 실행합니다(막지 않음) |
+| `format-on-edit` | 파일 수정 후(PostToolUse) | 고친 `.swift` 파일에 `swiftformat`을 실행합니다(막지 않음). 규칙은 `.swiftformat`을 따르고, 설치된 버전이 `--min-version`보다 낮으면 포맷하지 않으니 `brew upgrade swiftformat`으로 올리세요 |
 | `stop-check` | 응답을 마칠 때(Stop) | 코드 파일을 고친 뒤 `scripts/test.sh`를 실행한 기록이 없으면 경고합니다(막지 않음) |
 
 - 훅이 작업을 막으면 다른 명령이나 경로로 우회하지 말고, 막힌 이유를 사용자에게 알리고 지시를 받으세요.
