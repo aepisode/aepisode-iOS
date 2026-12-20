@@ -16,6 +16,7 @@ paths:
 - 비동기 작업은 Swift Concurrency(async/await)로 쓰고, 완료 핸들러와 Combine은 쓰지 마세요.
 - 모듈 기본 격리는 MainActor입니다. UI 갱신은 메인 액터에서 합니다.
 - 최소 지원 버전은 iOS 17입니다. 더 새 API는 `#available`로 분기하세요.
+- 상태 소유·내비게이션·URL 진입을 고를 때는 `.agents/agents/knowledge/mobile/swiftui-state.md`를 참고하세요.
 
 ## 기준 예시
 

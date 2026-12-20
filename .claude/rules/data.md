@@ -16,6 +16,7 @@ paths:
 - 비동기 작업은 Swift Concurrency(async/await, actor)로 쓰고, 완료 핸들러와 Combine은 쓰지 마세요.
 - 모듈 기본 격리가 MainActor이므로, 디코딩·I/O가 메인 액터 밖에서 실행되는지 확인하세요.
 - 비밀 값이나 개인 정보를 코드·로그에 남기지 마세요.
+- 토큰·앱 데이터의 저장 위치는 `.agents/agents/knowledge/mobile/ios-data-security.md`, 메인 액터 밖 실행은 `.agents/agents/knowledge/mobile/swift-concurrency.md`를 참고하세요.
 
 ## 기준 예시
 
