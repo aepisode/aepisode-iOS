@@ -1,4 +1,4 @@
-// 실기기에서 실행할 때만 필요합니다. 이 파일을 Config/Local.xcconfig로 복사하고 두 값을 채우세요.
+// 실기기에서 실행할 때만 필요합니다. 이 파일을 config/Local.xcconfig로 복사하고 두 값을 채우세요.
 // 팀 ID 확인 방법은 .agents/agents/knowledge/mobile/ios-testing-build.md의 "서명과 무료 Apple 계정"에 있습니다.
 
 // Xcode의 Team 메뉴에서 고르면 프로젝트 파일이 바뀌므로 팀 ID는 여기에만 적습니다.
