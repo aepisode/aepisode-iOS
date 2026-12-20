@@ -26,10 +26,10 @@
 
 ## 로컬 DB (SQLiteData)
 
-- 조회 결과를 `struct`로 받아 계층 사이로 넘기기 쉽고 최소 iOS 17을 지원해 SwiftData 대신 골랐습니다(2026-12-21, SQLiteData 1.13.0).
+- SwiftData 대신 골랐습니다(2026-12-21, SQLiteData 1.13.0). 조회 결과가 `struct`라서 Repository 뒤에 숨기기 쉽고, 화면 밖에서도 조회와 변경 감지를 쓸 수 있기 때문입니다.
 - DB는 `aepisode/Data/Database/AppDatabase.swift`의 `writer()`로만 엽니다. 처음 쓸 때 열리므로, 실패는 Repository가 오류로 넘겨 화면에서 다시 시도하게 합니다.
 - 테이블은 `DatabaseMigrator+App.swift`에 마이그레이션을 등록해 만듭니다. 배포한 마이그레이션은 고치지 말고 뒤에 새로 추가하고, 이전 버전 앱이 만든 DB를 새 빌드로 열어 확인합니다.
-- `@Table` 타입은 DTO처럼 Data 안에만 두고 Domain Entity로 바꿔 넘깁니다. `@FetchAll`·`@FetchOne`은 화면이 DB에 직접 묶이므로 Presentation에서 쓰지 않습니다.
+- `@Table` 타입은 DTO처럼 Data 안에만 두고 Domain Entity로 바꿔 넘깁니다. 앱 타깃의 기본 격리가 MainActor이므로 `nonisolated`를 붙여 선언합니다(`@Table nonisolated struct …`). `@FetchAll`·`@FetchOne`은 화면이 DB에 직접 묶이므로 Presentation에서 쓰지 않습니다.
 - `@Dependency(\.defaultDatabase)`는 쓰지 않습니다. DB는 `DIContainer`가 Repository에 넘깁니다.
 - 테스트와 미리보기에는 `AppDatabase.inMemory()`를 씁니다.
 - SQL에 값을 문자열로 이어 붙이지 말고 인자로 넘깁니다. 동화 내용과 아이 이름이 남을 수 있으니 SQL 로그를 켠 채 배포하지 않습니다.
