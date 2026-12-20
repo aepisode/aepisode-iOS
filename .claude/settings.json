@@ -2,8 +2,9 @@
   "permissions": {
     "allow": [
       "Bash(git status:*)",
-      "Bash(scripts/test.sh:*)",
-      "Bash(xcodebuild -project aepisode.xcodeproj -scheme aepisode -destination 'generic/platform=iOS Simulator' build:*)",
+      "Bash(scripts/test.sh)",
+      "Bash(scripts/test.sh -only-testing:*)",
+      "Bash(xcodebuild -project aepisode.xcodeproj -scheme aepisode -destination 'generic/platform=iOS Simulator' build)",
       "Bash(git add:*)",
       "Bash(git commit:*)"
     ],
@@ -13,15 +14,25 @@
       "Bash(git rebase:*)",
       "Bash(git reset --hard:*)",
       "Bash(git branch -D:*)",
+      "Bash(git branch -d:*)",
+      "Bash(git branch --delete:*)",
       "Bash(git clean:*)",
       "Bash(gh pr create:*)",
       "Bash(gh pr merge:*)",
+      "Bash(gh pr close:*)",
       "Bash(gh issue create:*)",
       "Bash(gh issue close:*)",
       "Edit(.agents/hooks/**)",
       "Edit(.claude/settings.json)",
+      "Edit(.claude/settings.local.json)",
       "Edit(.codex/hooks.json)",
-      "Edit(.codex/config.toml)"
+      "Edit(.codex/config.toml)",
+      "Edit(.codex/rules/**)",
+      "Edit(scripts/**)",
+      "Edit(.agents/skills/**)",
+      "Edit(.agents/agents/**)",
+      "Edit(.claude/skills/**)",
+      "Edit(.claude/agents/**)"
     ],
     "deny": [
       "Read(**/.env*)",
@@ -31,7 +42,8 @@
       "Read(**/*.p8)",
       "Read(**/.npmrc)",
       "Read(**/*.mobileprovision)",
-      "Read(**/Secrets.xcconfig)"
+      "Read(**/Secrets.xcconfig)",
+      "Read(**/GoogleService-Info.plist)"
     ]
   },
   "hooks": {

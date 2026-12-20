@@ -2,7 +2,7 @@
 # AGENTS.md "행동 경계" 절의 git 항목 중 명령 앞부분으로 표현할 수 있는 것만 옮겼습니다.
 # prefix_rule은 명령 토큰의 앞부분이 정확히 일치할 때만 적용됩니다.
 # `git push origin main --force`처럼 플래그가 뒤에 오는 형태는 `git push` 규칙으로만 잡힙니다.
-# 비밀 값 읽기와 보호 파일 수정은 이 파일로 막을 수 없어 AGENTS.md 지시문으로만 지켜집니다.
+# 비밀 값 읽기와 보호 파일 수정은 이 파일로 막을 수 없고, secret-guard 훅(.codex/hooks.json)이 맡습니다.
 
 prefix_rule(
     pattern = ["git", "push"],
