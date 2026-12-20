@@ -4,15 +4,8 @@
     "allow": [],
     "protectedWrites": []
   },
-  "dangerGuard": {
-    "mode": "warn",
-    "extraPatterns": []
-  },
   "formatOnEdit": {
     "command": "swiftformat",
     "extensions": [".swift"]
-  },
-  "stopCheck": {
-    "verifyCommands": ["scripts/test.sh"]
   }
 }

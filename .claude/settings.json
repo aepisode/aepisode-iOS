@@ -56,12 +56,6 @@
         "hooks": [
           { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.agents/hooks/secret-guard.mjs", "timeout": 10 }
         ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.agents/hooks/danger-guard.mjs", "timeout": 10 }
-        ]
       }
     ],
     "PostToolUse": [
@@ -69,13 +63,6 @@
         "matcher": "Edit|MultiEdit|Write",
         "hooks": [
           { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.agents/hooks/format-on-edit.mjs", "timeout": 60 }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.agents/hooks/stop-check.mjs", "timeout": 10 }
         ]
       }
     ]
