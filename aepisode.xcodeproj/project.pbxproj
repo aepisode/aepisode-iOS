@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		C26EDA00000000C017420EF2 /* SQLiteData in Frameworks */ = {isa = PBXBuildFile; productRef = C26EDA00000000C117420EF2 /* SQLiteData */; };
+		C26EDA00000000C317420EF2 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = C26EDA00000000C417420EF2 /* Alamofire */; };
+		C26EDA00000000C617420EF2 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = C26EDA00000000C717420EF2 /* Kingfisher */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -52,6 +54,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				C26EDA00000000C017420EF2 /* SQLiteData in Frameworks */,
+				C26EDA00000000C317420EF2 /* Alamofire in Frameworks */,
+				C26EDA00000000C617420EF2 /* Kingfisher in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -129,6 +133,8 @@
 			name = aepisode;
 			packageProductDependencies = (
 				C26EDA00000000C117420EF2 /* SQLiteData */,
+				C26EDA00000000C417420EF2 /* Alamofire */,
+				C26EDA00000000C717420EF2 /* Kingfisher */,
 			);
 			productName = aepisode;
 			productReference = C26EDA0000000817420EF218 /* aepisode.app */;
@@ -164,6 +170,8 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				C26EDA00000000C217420EF2 /* XCRemoteSwiftPackageReference "sqlite-data" */,
+				C26EDA00000000C517420EF2 /* XCRemoteSwiftPackageReference "Alamofire" */,
+				C26EDA00000000C817420EF2 /* XCRemoteSwiftPackageReference "Kingfisher" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C26EDA0000000917420EF218 /* Products */;
@@ -487,6 +495,22 @@
 				minimumVersion = 1.13.0;
 			};
 		};
+		C26EDA00000000C517420EF2 /* XCRemoteSwiftPackageReference "Alamofire" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Alamofire/Alamofire";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.12.2;
+			};
+		};
+		C26EDA00000000C817420EF2 /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/onevcat/Kingfisher";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 8.17.2;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -494,6 +518,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = C26EDA00000000C217420EF2 /* XCRemoteSwiftPackageReference "sqlite-data" */;
 			productName = SQLiteData;
+		};
+		C26EDA00000000C417420EF2 /* Alamofire */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C26EDA00000000C517420EF2 /* XCRemoteSwiftPackageReference "Alamofire" */;
+			productName = Alamofire;
+		};
+		C26EDA00000000C717420EF2 /* Kingfisher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C26EDA00000000C817420EF2 /* XCRemoteSwiftPackageReference "Kingfisher" */;
+			productName = Kingfisher;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
