@@ -9,7 +9,7 @@
 | `code-reviewer` | 변경을 팀 기준으로 리뷰(읽기 전용) | 표준·대규모 작업의 구현과 검증이 끝났을 때 |
 | `security-reviewer` | 변경에서 악용할 수 있는 취약점을 공격 경로와 함께 리뷰(읽기 전용) | 사용자가 요청하거나 승인했을 때 |
 
-언제 실행하는지는 `team-task` 스킬 "5. 리뷰"가 원본입니다. 역할이 참고하는 지식 문서는 `.agents/agents/knowledge/`(`review/`, `security/`, `mobile/`)에 있습니다.
+언제 실행하는지는 `team-task` 스킬 "6. 리뷰"가 원본입니다. 역할이 참고하는 지식 문서는 `.agents/agents/knowledge/`(`review/`, `security/`, `mobile/`)에 있습니다.
 
 ## 받는 입력
 
