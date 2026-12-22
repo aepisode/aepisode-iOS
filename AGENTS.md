@@ -95,7 +95,7 @@
 | `team-issue` | 이슈를 쓰거나, 요청받아 GitHub 이슈를 등록할 때 |
 
 구현과 검증이 끝난 변경의 리뷰는 읽기 전용 하위 에이전트 `code-reviewer`(`.agents/agents/code-reviewer.md`)에게 목표·범위·완료 기준·검증 결과와 함께 맡기세요.
-보안에 민감한 변경은 사용자가 요청하거나 승인하면 읽기 전용 `security-reviewer`(`.agents/agents/security-reviewer.md`)에게도 맡깁니다(조건은 `team-task` 스킬 "5. 리뷰").
+보안에 민감한 변경은 사용자가 요청하거나 승인하면 읽기 전용 `security-reviewer`(`.agents/agents/security-reviewer.md`)에게도 맡깁니다(조건은 `team-task` 스킬 "6. 리뷰").
 
 ## 더 읽을 문서
 
