@@ -33,7 +33,7 @@
 | `node --test '.agents/hooks/test/*.test.mjs'` | 훅 테스트. 훅 스크립트나 훅 설정, 비밀 값 파일 목록(아래 "읽지 않는 경로", `.gitignore`)을 바꿨을 때 실행 |
 | `brew install swiftformat` | 포매터 준비. 수정 후 포맷 훅은 swiftformat이 필요합니다. Swift 파일을 고치기 전에 설치되어 있는지 확인하고, 없으면 사용자에게 설치할지 물은 뒤 허락받았을 때만 실행하세요 |
 
-- 앱의 외부 의존성은 로컬 DB용 SQLiteData 하나이고, Xcode가 자동으로 내려받습니다. 처음 빌드하거나 버전이 바뀌어 매크로 승인 오류가 나면, 사람이 Xcode에서 빌드해 오류를 누르고 Trust & Enable을 선택해야 합니다. 에이전트는 `-skipMacroValidation`으로 건너뛰지 말고 사용자에게 알리세요.
+- 앱의 외부 의존성은 SQLiteData(로컬 DB), Alamofire(서버 통신, `aepisode/Data`에서만 import), Kingfisher(그림 로딩·캐시)이고, Xcode가 자동으로 내려받습니다. 처음 빌드하거나 버전이 바뀌어 매크로 승인 오류가 나면, 사람이 Xcode에서 빌드해 오류를 누르고 Trust & Enable을 선택해야 합니다. 에이전트는 `-skipMacroValidation`으로 건너뛰지 말고 사용자에게 알리세요.
 - 매크로는 빌드할 때 Mac에서 실행되는 코드입니다. 승인하기 전에 (1) `StructuredQueriesMacros`, `StructuredQueriesSQLiteMacros`, `PerceptionMacros`, `DependenciesMacrosPlugin` 중 하나인지, (2) `Package.resolved`가 `main`과 같거나 의도한 버전 변경인지 확인하세요. 하나라도 아니면 승인하지 말고 팀에 알리세요.
 - 에이전트 훅은 Node.js가 필요합니다(`node --version`으로 확인).
 - Swift 코드나 프로젝트 설정을 바꿨으면 작업을 마치기 전에 전체 테스트(`scripts/test.sh`)와 빌드를 모두 실행하세요. 문서만 바꿨으면 가리키는 경로와 형식을 확인하는 것으로 대신합니다.
