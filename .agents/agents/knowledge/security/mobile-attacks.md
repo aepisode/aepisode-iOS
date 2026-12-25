@@ -1,7 +1,7 @@
 # iOS 앱 공격 경로
 
 - 상태: 확정
-- 확인일: 2026-12-20
+- 확인일: 2026-12-26(Info.plist 위치), 2026-12-20(나머지)
 - 출처: https://developer.apple.com/documentation/xcode/defining-a-custom-url-scheme-for-your-app , https://www.rfc-editor.org/rfc/rfc8252 , https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowsarbitraryloads , https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowslocalnetworking , https://developer.apple.com/documentation/foundation/urlsessionconfiguration/httpadditionalheaders , https://developer.apple.com/documentation/os/generating-log-messages-from-your-code
 
 어디에 저장하고 Keychain 등급을 어떻게 고르는지는 `.agents/agents/knowledge/mobile/ios-data-security.md`가 원본입니다. 이 문서는 지적할 것과 오탐만 다룹니다.
@@ -22,7 +22,7 @@
 
 ## 네트워크
 
-- `NSAllowsArbitraryLoads`는 `NSExceptionDomains`에 없는 모든 도메인의 ATS를 끕니다. 켜졌으면 평문 HTTP로 토큰이나 개인정보가 오가는 주소가 코드에 있는지 봅니다. 같은 곳에 `NSAllowsArbitraryLoadsInWebContent`, `NSAllowsArbitraryLoadsForMedia`, `NSAllowsLocalNetworking` 중 하나라도 있으면 이 키는 무시됩니다. 이 저장소에는 아직 Info.plist 파일이 없고, ATS 예외와 URL 스킴은 빌드 설정만으로 넣을 수 없습니다. 이런 설정이 들어오면 새로 추가된 `*.plist`와 `INFOPLIST_FILE` 빌드 설정을 함께 봅니다.
+- `NSAllowsArbitraryLoads`는 `NSExceptionDomains`에 없는 모든 도메인의 ATS를 끕니다. 켜졌으면 평문 HTTP로 토큰이나 개인정보가 오가는 주소가 코드에 있는지 봅니다. 같은 곳에 `NSAllowsArbitraryLoadsInWebContent`, `NSAllowsArbitraryLoadsForMedia`, `NSAllowsLocalNetworking` 중 하나라도 있으면 이 키는 무시됩니다. ATS 예외와 URL 스킴은 빌드 설정만으로 넣을 수 없으므로 `config/Info.plist`와 `INFOPLIST_FILE` 빌드 설정, 새로 추가된 `*.plist`를 함께 봅니다. 지금 `config/Info.plist`에는 서버 주소(`APIBaseURL`)만 있습니다.
 - `URLSession` delegate에서 서버 신뢰(`serverTrust`)를 평가하지 않고 `.useCredential`로 통과시키면 High 후보입니다.
 - 서버가 준 URL(그림, 음성)에 토큰이 함께 나가지 않는지 봅니다. `httpAdditionalHeaders`나 공용 요청 코드로 모든 요청에 토큰을 붙이거나, 리다이렉트 처리에서 `Authorization`을 새 요청에 복사하면 다른 도메인으로 나갑니다.
 - 오탐: 로컬 개발용 `NSAllowsLocalNetworking`, 인증서 피닝이 없다는 것만으로의 지적.

@@ -8,13 +8,17 @@
 final class DIContainer: ViewModelFactory {
     // TODO: 저장할 테이블이 아직 없어 쓰는 곳이 없다. 동화 저장 기능을 만들 때 Repository에 넘긴다.
     private let database: AppDatabase
+    // TODO: 연동할 서버 API가 아직 없어 쓰는 곳이 없다. 첫 API를 연동할 때 Repository에 넘긴다.
+    private let apiClient: APIClient
     private let storyRepository: any StoryRepository
 
     init(
         database: AppDatabase = .live(),
+        apiClient: APIClient = APIClient(baseURL: APIConfiguration.baseURL()),
         storyRepository: any StoryRepository = SampleStoryRepository(),
     ) {
         self.database = database
+        self.apiClient = apiClient
         self.storyRepository = storyRepository
     }
 
