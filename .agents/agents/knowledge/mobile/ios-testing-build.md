@@ -1,7 +1,7 @@
 # 테스트·빌드·서명
 
 - 상태: 확정
-- 확인일: 2026-12-21(Xcode 27.3)
+- 확인일: 2026-12-26(서버 주소 설정), 2026-12-21(나머지, Xcode 27.3)
 - 출처: https://developer.apple.com/documentation/testing/migratingfromxctest , https://developer.apple.com/documentation/testing/parallelization , https://developer.apple.com/documentation/xctest , https://developer.apple.com/documentation/xcode-release-notes/xcode-14-release-notes , https://developer.apple.com/help/account/reference/supported-capabilities-ios , https://developer.apple.com/help/account/basics/about-your-developer-account/
 
 언제 테스트를 쓰는지는 `.claude/rules/quality.md`, 실행 명령은 `AGENTS.md` "주요 명령"이 원본입니다.
@@ -26,7 +26,7 @@
 
 ## 서명과 무료 Apple 계정
 
-- 실기기에서 실행하려면 `cp config/Local.xcconfig.example config/Local.xcconfig`로 복사해 팀 ID(`DEVELOPMENT_TEAM`)와 번들 ID 접미사(`BUNDLE_ID_SUFFIX`)를 적습니다. Git에 올리지 않는 개인 파일이고, 시뮬레이터에는 필요 없습니다.
+- 실기기에서 실행하려면 `cp config/Local.xcconfig.example config/Local.xcconfig`로 복사해 팀 ID(`DEVELOPMENT_TEAM`)와 번들 ID 접미사(`BUNDLE_ID_SUFFIX`)를 적습니다. Git에 올리지 않는 개인 파일이고, 이 두 값은 시뮬레이터에는 필요 없습니다. 서버 주소도 이 파일에 적습니다(`docs/decisions/2026-12-26-server-url-local-xcconfig.md`).
 - 팀 ID는 Xcode의 Settings > Accounts에 로그인한 뒤 아래 명령으로 봅니다(Xcode 27.3에서 확인). 팀이 여럿이면 `teamType`으로 구분합니다.
 
   ```bash
