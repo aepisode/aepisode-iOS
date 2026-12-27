@@ -21,13 +21,8 @@ nonisolated struct APIClient: Sendable {
         session = Session(configuration: configuration)
     }
 
-    @concurrent func request<Response: Decodable & Sendable>(
-        _ method: HTTPMethod,
-        _ path: String,
-        query: [String: String] = [:],
-        body: (any Encodable & Sendable)? = nil,
-    ) async throws -> Response {
-        let data = try await perform(method, path, query: query, body: body)
+    @concurrent func request<Response: Decodable & Sendable>(_ endpoint: Endpoint<Response>) async throws -> Response {
+        let data = try await perform(endpoint)
         do {
             return try JSONDecoder().decode(DataResponse<Response>.self, from: data).data
         } catch {
@@ -39,32 +34,33 @@ nonisolated struct APIClient: Sendable {
     }
 
     /// 돌려받을 `data`가 없는 API에 쓴다.
-    @concurrent func send(
-        _ method: HTTPMethod,
-        _ path: String,
-        query: [String: String] = [:],
-        body: (any Encodable & Sendable)? = nil,
-    ) async throws {
-        _ = try await perform(method, path, query: query, body: body)
+    @concurrent func send(_ endpoint: Endpoint<Void>) async throws {
+        _ = try await perform(endpoint)
     }
 
-    private func perform(
-        _ method: HTTPMethod,
-        _ path: String,
-        query: [String: String],
-        body: (any Encodable & Sendable)?,
-    ) async throws -> Data {
+    private func perform(_ endpoint: Endpoint<some Any>) async throws -> Data {
         guard let baseURL else {
             throw AppError.serverNotConfigured
         }
-        var request = URLRequest(url: baseURL.appending(path: path))
-        request.method = method
-        if !query.isEmpty {
+        var request = URLRequest(url: baseURL.appending(path: endpoint.path))
+        request.method = endpoint.method
+        if !endpoint.query.isEmpty {
             // URLComponents는 +를 그대로 두어 서버가 공백으로 읽는다. Alamofire 인코더는 %2B로 바꾼다.
-            request = try URLEncodedFormParameterEncoder(destination: .queryString).encode(query, into: request)
+            do {
+                request = try URLEncodedFormParameterEncoder(destination: .queryString).encode(
+                    endpoint.query,
+                    into: request,
+                )
+            } catch {
+                throw AppError.invalidRequest
+            }
         }
-        if let body {
-            request.httpBody = try JSONEncoder().encode(body)
+        if let body = endpoint.body {
+            do {
+                request.httpBody = try JSONEncoder().encode(body)
+            } catch {
+                throw AppError.invalidRequest
+            }
             request.headers.update(.contentType("application/json"))
         }
 
@@ -74,6 +70,9 @@ nonisolated struct APIClient: Sendable {
             let error = response.error
             if error?.isExplicitlyCancelledError == true || (error?.underlyingError as? URLError)?.code == .cancelled {
                 throw CancellationError()
+            }
+            if case .urlRequestValidationFailed = error {
+                throw AppError.invalidRequest
             }
             throw AppError.connectionFailed
         }
@@ -109,7 +108,7 @@ nonisolated struct APIClient: Sendable {
             let location = path.map(\.stringValue).joined(separator: ".")
             Logger(subsystem: "com.aepisode.app", category: "network")
                 .error(
-                    "디코딩 실패 \(String(describing: type), privacy: .public): \(reason, privacy: .public) [\(location, privacy: .public)]",
+                    "디코딩 실패 \(String(describing: type), privacy: .public): \(reason, privacy: .public) [\(location, privacy: .private)]",
                 )
         }
     #endif

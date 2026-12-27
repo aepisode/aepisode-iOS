@@ -14,14 +14,14 @@ struct APIClientTests {
     @Test func 성공하면_data를_돌려준다() async throws {
         let client = makeClient(statusCode: 200, body: #"{"success":true,"data":{"title":"양치"},"error":null}"#)
 
-        let item: Item = try await client.request(.get, "items/1")
+        let item = try await client.request(.getItem)
 
         #expect(item == Item(title: "양치"))
     }
 
     @Test(arguments: [#"{"success":true,"data":null,"error":null}"#, ""])
     func 돌려받을_data가_없는_API도_성공한다(body: String) async throws {
-        try await makeClient(statusCode: 200, body: body).send(.delete, "items/1")
+        try await makeClient(statusCode: 200, body: body).send(.deleteItem)
     }
 
     @Test func 주소와_쿼리와_본문을_서버가_읽을_수_있게_보낸다() async throws {
@@ -34,7 +34,7 @@ struct APIClientTests {
             return .response(statusCode: isExpected ? 200 : 400, body: "")
         }
 
-        try await client.send(.post, "items", query: ["q": "a+b 가"], body: Item(title: "양치"))
+        try await client.send(Endpoint(method: .post, path: "items", query: ["q": "a+b 가"], body: Item(title: "양치")))
     }
 
     @Test(arguments: [
@@ -47,7 +47,7 @@ struct APIClientTests {
         let client = makeClient(statusCode: statusCode, body: body)
 
         await #expect(throws: AppError.server(statusCode: statusCode, code: code)) {
-            try await client.send(.get, "items/1")
+            try await client.send(Endpoint(method: .get, path: "items/1"))
         }
     }
 
@@ -56,7 +56,7 @@ struct APIClientTests {
         let client = makeClient(statusCode: 200, body: body)
 
         await #expect(throws: AppError.decodingFailed) {
-            let _: Item = try await client.request(.get, "items/1")
+            _ = try await client.request(.getItem)
         }
     }
 
@@ -64,7 +64,23 @@ struct APIClientTests {
         let client = makeClient { _ in .failure(.notConnectedToInternet) }
 
         await #expect(throws: AppError.connectionFailed) {
-            try await client.send(.get, "items/1")
+            try await client.send(Endpoint(method: .get, path: "items/1"))
+        }
+    }
+
+    @Test func GET_요청에_본문이_있으면_잘못된_요청이다() async {
+        let client = makeClient(statusCode: 200, body: "")
+
+        await #expect(throws: AppError.invalidRequest) {
+            try await client.send(Endpoint(method: .get, path: "items/1", body: Item(title: "양치")))
+        }
+    }
+
+    @Test func 요청_본문_인코딩이_실패하면_잘못된_요청이다() async {
+        let client = makeClient(statusCode: 200, body: "")
+
+        await #expect(throws: AppError.invalidRequest) {
+            try await client.send(Endpoint(method: .post, path: "items", body: Double.nan))
         }
     }
 
@@ -75,7 +91,7 @@ struct APIClientTests {
             continuation.yield()
             return .neverResponds
         }
-        let task = Task { try await client.send(.get, "items/1") }
+        let task = Task { try await client.send(Endpoint(method: .get, path: "items/1")) }
         for await _ in started {
             break
         }
@@ -90,7 +106,7 @@ struct APIClientTests {
     @Test @MainActor func 메인_액터에서_불러도_디코딩은_메인_스레드_밖에서_한다() async throws {
         let client = makeClient(statusCode: 200, body: #"{"success":true,"data":{}}"#)
 
-        let probe: ThreadProbe = try await client.request(.get, "items/1")
+        let probe: ThreadProbe = try await client.request(Endpoint(method: .get, path: "items/1"))
 
         #expect(!probe.decodedOnMainThread)
     }
@@ -100,7 +116,7 @@ struct APIClientTests {
         let baseURL = APIConfiguration.baseURL(infoDictionary: ["APIBaseURL": text])
 
         await #expect(throws: AppError.serverNotConfigured) {
-            try await APIClient(baseURL: baseURL).send(.get, "items/1")
+            try await APIClient(baseURL: baseURL).send(Endpoint(method: .get, path: "items/1"))
         }
     }
 
@@ -119,6 +135,18 @@ struct APIClientTests {
             baseURL: StubURLProtocol.makeBaseURL(handler: handler),
             configuration: StubURLProtocol.configuration,
         )
+    }
+}
+
+private extension Endpoint where Response == Item {
+    static var getItem: Self {
+        return Endpoint(method: .get, path: "items/1")
+    }
+}
+
+private extension Endpoint where Response == Void {
+    static var deleteItem: Self {
+        return Endpoint(method: .delete, path: "items/1")
     }
 }
 
