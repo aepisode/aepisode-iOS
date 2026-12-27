@@ -16,7 +16,7 @@ struct StoryListView: View {
 
     var body: some View {
         content
-            .navigationTitle("애피소드")
+            .navigationTitle("동화 모음")
             .task {
                 await viewModel.load()
             }
@@ -31,7 +31,7 @@ struct StoryListView: View {
             ContentUnavailableView("아직 동화가 없어요", systemImage: "book")
         case let .loaded(stories):
             List(stories) { story in
-                NavigationLink(story.title, value: ParentRoute.story(story))
+                NavigationLink(story.title, value: AppRoute.storyPlayer(story))
             }
         case .failed:
             ContentUnavailableView {

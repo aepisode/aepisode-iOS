@@ -8,19 +8,51 @@
 import SwiftUI
 
 struct RootView: View {
-    let navigation: AppNavigation
     let viewModelFactory: any ViewModelFactory
+    @State private var path: [AppRoute] = []
 
     var body: some View {
-        switch navigation.mode {
-        case .parent:
-            ParentNavigationView(navigation: navigation, viewModelFactory: viewModelFactory)
-        case let .child(story):
-            ChildNavigationView(navigation: navigation, story: story)
+        NavigationStack(path: $path) {
+            MainView()
+                .navigationDestination(for: AppRoute.self) { route in
+                    destination(for: route)
+                }
+        }
+    }
+
+    @ViewBuilder
+    private func destination(for route: AppRoute) -> some View {
+        switch route {
+        case .storyList:
+            StoryListView(viewModel: viewModelFactory.makeStoryListViewModel())
+        case let .storyPlayer(story):
+            StoryPlayerView(story: story)
+        case .storyCreation:
+            StoryCreationView()
+        case .myPage:
+            MyPageView()
+        case .profileManagement:
+            ProfileManagementView()
+        case .childManagement:
+            ChildManagementView()
+        case .termsOfService:
+            TermsOfServiceView()
+        case .privacyPolicy:
+            PrivacyPolicyView()
+        case .privacyConsent:
+            PrivacyConsentView()
+        case .starHistory:
+            StarHistoryView()
+        case .settings:
+            SettingsView()
+        case .login:
+            LoginView()
+        case .onboarding:
+            OnboardingView()
         }
     }
 }
 
 #Preview {
-    RootView(navigation: AppNavigation(), viewModelFactory: PreviewViewModelFactory())
+    RootView(viewModelFactory: PreviewViewModelFactory())
 }

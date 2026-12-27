@@ -9,12 +9,11 @@ import SwiftUI
 
 @main
 struct AepisodeApp: App {
-    @State private var navigation = AppNavigation()
     private let container = DIContainer()
 
     var body: some Scene {
         WindowGroup {
-            RootView(navigation: navigation, viewModelFactory: container)
+            RootView(viewModelFactory: container)
         }
     }
 }
