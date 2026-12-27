@@ -20,7 +20,7 @@
 > 팀 이름은 **성시경**입니다. 성환의 **성**, 시언의 **시**, 그리고 두 사람이 만났으니 **경**축의 **경**.
 > 둘이서 만드는 앱이라 첫 곡은 역시 「두 사람」입니다.
 
-| <img src="https://github.com/limtjdghks.png" width="160"/> | <img src="https://github.com/siiooin.png" width="160"/> |
+| <img src="https://github.com/limtjdghks.png" width="160"/> | <img src="https://avatars.githubusercontent.com/u/200627004?s=320&u=19f08dfbd8a1dc76740ab568f677578015e2ee01&v=4" width="160"/> |
 | :---: | :---: |
 | **임성환** · 성<br/>[@limtjdghks](https://github.com/limtjdghks) | **전시언** · 시<br/>[@siiooin](https://github.com/siiooin) |
 | `메인` `동화 모음` `동화 재생` `별 사용 내역` | `동화 생성` `설정` `로그인` `온보딩` |
