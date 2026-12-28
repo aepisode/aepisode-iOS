@@ -31,16 +31,18 @@ struct RootView: View {
             StoryCreationView()
         case .myPage:
             MyPageView()
-        case .profileManagement:
-            ProfileManagementView()
+        case .accountInfo:
+            AccountInfoView()
         case .childManagement:
             ChildManagementView()
-        case .termsOfService:
-            TermsOfServiceView()
-        case .privacyPolicy:
-            PrivacyPolicyView()
-        case .privacyConsent:
-            PrivacyConsentView()
+        case .termsAndConsent:
+            TermsAndConsentView()
+        case .conversationGuideList:
+            ConversationGuideListView()
+        case .conversationGuideDetail:
+            ConversationGuideDetailView()
+        case .conversationGuideBeforeViewing:
+            ConversationGuideBeforeViewingView()
         case .starHistory:
             StarHistoryView()
         case .settings:
