@@ -14,9 +14,7 @@ struct SplashView: View {
     var body: some View {
         GeometryReader { proxy in
             ScrollView {
-                VStack(spacing: 12) {
-                    Spacer(minLength: 0)
-
+                VStack(spacing: 16) {
                     Text("애피소드")
                         .font(.largeTitle.bold())
                         .multilineTextAlignment(.center)
@@ -28,7 +26,9 @@ struct SplashView: View {
 
                     Spacer(minLength: 0)
                 }
-                .padding(24)
+                .padding(.horizontal, 24)
+                .padding(.top, max(24, proxy.size.height * 0.28))
+                .padding(.bottom, 24)
                 .frame(maxWidth: .infinity, minHeight: proxy.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
