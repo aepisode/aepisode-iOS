@@ -8,24 +8,131 @@
 import SwiftUI
 
 struct MainView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var viewModel: MainViewModel
+    @State private var retryCount = 0
+
+    init(viewModel: MainViewModel) {
+        _viewModel = State(initialValue: viewModel)
+    }
+
     var body: some View {
-        List {
-            NavigationLink("동화 모음", value: AppRoute.storyList)
-            NavigationLink("동화 만들기", value: AppRoute.storyCreation)
-            NavigationLink("마이페이지", value: AppRoute.myPage)
-            // TODO: 온보딩을 띄우는 시점이 정해지면 이 임시 링크를 지운다.
-            NavigationLink("온보딩", value: AppRoute.onboarding)
-            // TODO(#49): 로그인 상태에 따라 앱 첫 화면을 바꾸면 이 임시 링크를 지운다.
-            NavigationLink("시작 화면", value: AppRoute.splash)
-            // TODO(#48): 실제 로그인 실패 연결이 끝나면 이 임시 링크를 지운다.
-            NavigationLink("로그인 실패", value: AppRoute.loginFailure)
+        VStack(spacing: 0) {
+            header
+            Group {
+                switch viewModel.state {
+                case .loading:
+                    ProgressView()
+                case let .loaded(tab, stories):
+                    homeContent(tab: tab, stories: stories)
+                case .failed:
+                    ContentUnavailableView {
+                        Label("동화를 불러오지 못했어요", systemImage: "exclamationmark.triangle")
+                    } actions: {
+                        Button("다시 시도") { retryCount += 1 }
+                            .tint(.linkBlue)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            StoryCreationButton()
+        }
+        .background(.white)
         .navigationTitle("애피소드")
+        .toolbar(.hidden, for: .navigationBar)
+        .task(id: retryCount) {
+            await viewModel.load()
+        }
+    }
+
+    private var header: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 8))
+        return layout {
+            Text("애피소드")
+                .scaledTextStyle(size: 23, lineHeight: 33, weight: .bold, relativeTo: .title2)
+                .foregroundStyle(.ink)
+                .accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            NavigationLink(value: AppRoute.starHistory) {
+                Text("★  별 \(viewModel.starCount)개   ›")
+                    .scaledTextStyle(size: 13, lineHeight: 18, weight: .bold, relativeTo: .footnote)
+                    .foregroundStyle(.ink)
+                    .padding(.horizontal, 16)
+                    .frame(minWidth: 115, minHeight: 32)
+                    .background(.chipBackground, in: Capsule(style: .circular))
+                    .padding(.vertical, 6)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.vertical, -6)
+            .accessibilityLabel("별 \(viewModel.starCount)개, 별 사용 내역")
+        }
+        .padding(.top, 24)
+        .padding(.horizontal, 32)
+    }
+
+    private func homeContent(tab: StoryListTab, stories: [Story]) -> some View {
+        let isFirstVisit = tab == .recommended
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 11) {
+                    Text(isFirstVisit ? "우리 아이가 주인공이 돼요" : "\(viewModel.childName)의 오늘을 들려주세요")
+                        .scaledTextStyle(size: 20, lineHeight: 29, weight: .bold, relativeTo: .title3)
+                        .foregroundStyle(.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("오늘의 고민을 적으면 아이가 결말을 골라요.")
+                        .scaledTextStyle(size: 14, lineHeight: 20, relativeTo: .subheadline)
+                        .foregroundStyle(.inkSecondary)
+                }
+                .padding(.horizontal, 17)
+                .padding(.vertical, 44)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(.paperCard, in: RoundedRectangle(cornerRadius: 20, style: .circular))
+
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(isFirstVisit ? "추천 동화" : "최근 동화")
+                        .scaledTextStyle(size: 18, lineHeight: 26, weight: .bold, relativeTo: .headline)
+                        .foregroundStyle(.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 0)
+                    NavigationLink(value: AppRoute.storyList(tab)) {
+                        Text("더보기")
+                            .scaledTextStyle(size: 14, lineHeight: 20, weight: .bold, relativeTo: .subheadline)
+                            .foregroundStyle(.linkBlue)
+                            .frame(minWidth: 54, alignment: .leading)
+                            .padding(.vertical, 12)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.vertical, -12)
+                }
+                .padding(.top, 40)
+
+                VStack(spacing: 23) {
+                    ForEach(stories) { story in
+                        NavigationLink(value: AppRoute.storyPlayer(story)) {
+                            StoryRowLabel(story: story, showsNextIcon: true)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.top, 30)
+            }
+            .padding(.top, 32)
+            .padding(.horizontal, 32)
+        }
     }
 }
 
-#Preview {
-    NavigationStack {
-        MainView()
-    }
+#Preview("첫 방문 홈") {
+    RootView(viewModelFactory: PreviewViewModelFactory(emptyStories: true))
+}
+
+#Preview("기존 사용자 홈") {
+    RootView(viewModelFactory: PreviewViewModelFactory())
 }

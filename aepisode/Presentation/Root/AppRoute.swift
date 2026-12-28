@@ -6,7 +6,7 @@
 //
 
 enum AppRoute: Hashable {
-    case storyList
+    case storyList(StoryListTab)
     case storyPlayer(Story)
     case storyCreation
     case myPage
