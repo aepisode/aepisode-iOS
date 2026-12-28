@@ -31,7 +31,8 @@ Alamofire를 씁니다(5.12.2부터). async/await와 `Codable`로 쓰고, `aepis
 
 ## 결과
 
-- 패키지만 추가했습니다. 앱에서 Alamofire를 쓰는 코드는 아직 없습니다.
+- 패키지를 추가했습니다(#36).
+- `aepisode/Data/Network`에 공통 코드 `APIClient`를 추가했습니다(#19). Alamofire 오류는 `aepisode/Domain/Common/AppError.swift`의 `AppError`나 `CancellationError`로 바꿔 넘깁니다. 토큰 첨부와 재발급은 아직 없습니다.
 - 딸려 오는 다른 패키지와 매크로는 없습니다. 버전은 `Package.resolved`로 고정했습니다.
 - 전체 테스트와 Debug 빌드가 통과했습니다. 실제 서버 요청과 실기기 실행은 확인하지 않았습니다.
 
