@@ -64,7 +64,7 @@ struct ChildRegistrationView: View {
     }
 
     private var nameField: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: 8) {
             Text("동화에서 부를 이름 또는 별명")
                 .font(.subheadline.weight(.semibold))
             TextField("이름 또는 별명", text: $viewModel.name)
@@ -81,11 +81,11 @@ struct ChildRegistrationView: View {
         placeholder: String,
         picker: ChildRegistrationViewModel.Picker,
     ) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
             Button {
-                viewModel.presentedPicker = picker
+                viewModel.present(picker)
             } label: {
                 Text(value ?? placeholder)
                     .foregroundStyle(value == nil ? .tertiary : .primary)

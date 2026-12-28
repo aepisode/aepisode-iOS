@@ -53,11 +53,26 @@ struct TermsAgreementView: View {
     }
 
     private func termRow(_ term: TermsAgreementViewModel.Term) -> some View {
-        HStack(spacing: 12) {
-            OnboardingCheckbox(title: term.title, isOn: viewModel.isAgreed(term)) {
+        let isAgreed = viewModel.isAgreed(term)
+        let tapInset: CGFloat = 10
+        return HStack(spacing: 12) {
+            // 제목을 눌러 내용을 보려던 보호자가 동의하게 되지 않도록 체크박스만 버튼으로 둔다.
+            Button {
                 viewModel.toggle(term)
+            } label: {
+                OnboardingCheckboxIcon(isOn: isAgreed)
+                    .padding(tapInset)
+                    .contentShape(Rectangle())
             }
-            // TODO: 약관 본문을 보여 줄 화면이 기획에서 정해지면 이 표시를 눌러 열 수 있게 한다.
+            .buttonStyle(.plain)
+            .padding(-tapInset)
+            .accessibilityLabel(term.title)
+            .accessibilityAddTraits(isAgreed ? .isSelected : [])
+            // TODO: 약관 본문을 보여 줄 화면이 기획에서 정해지면 제목과 화살표를 눌러 열 수 있게 한다.
+            Text(term.title)
+                .font(.body.weight(.semibold))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityHidden(true)
             Image(systemName: "chevron.right")
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)

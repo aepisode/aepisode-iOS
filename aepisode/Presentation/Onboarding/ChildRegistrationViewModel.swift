@@ -48,7 +48,7 @@ final class ChildRegistrationViewModel {
         return Calendar(identifier: .gregorian).component(.year, from: .now)
     }
 
-    let birthYears: [Int]
+    private(set) var birthYears: [Int]
 
     var name: String {
         didSet {
@@ -77,6 +77,17 @@ final class ChildRegistrationViewModel {
         self.birthMonth = birthMonth
         self.gender = gender
         self.presentedPicker = presentedPicker
+    }
+
+    /// 화면을 연 채 해가 바뀔 수 있어, 출생연도는 목록을 열 때마다 다시 계산하고 범위를 벗어난 선택은 비운다.
+    func present(_ picker: Picker, currentYear: Int = ChildRegistrationViewModel.currentYear) {
+        if picker == .birthYear {
+            birthYears = Self.birthYears(currentYear: currentYear)
+            if let birthYear, !birthYears.contains(birthYear) {
+                self.birthYear = nil
+            }
+        }
+        presentedPicker = picker
     }
 
     var canStart: Bool {

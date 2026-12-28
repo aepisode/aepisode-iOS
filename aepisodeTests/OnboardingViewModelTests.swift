@@ -208,10 +208,23 @@ struct ChildRegistrationViewModelTests {
         viewModel.name = "아름이"
         viewModel.birthYear = 2021
         viewModel.birthMonth = 5
-        #expect(!viewModel.canStart)
-
         viewModel.gender = .girl
         #expect(viewModel.canStart)
+
+        viewModel.name = ""
+        #expect(!viewModel.canStart)
+        viewModel.name = "아름이"
+
+        viewModel.birthYear = nil
+        #expect(!viewModel.canStart)
+        viewModel.birthYear = 2021
+
+        viewModel.birthMonth = nil
+        #expect(!viewModel.canStart)
+        viewModel.birthMonth = 5
+
+        viewModel.gender = nil
+        #expect(!viewModel.canStart)
     }
 
     @Test func 공백만_쓴_이름으로는_시작할_수_없다() {
@@ -246,6 +259,17 @@ struct ChildRegistrationViewModelTests {
 
         #expect(viewModel.birthYears.first == 2024)
         #expect(viewModel.birthYears.last == 2019)
+    }
+
+    @Test(arguments: [(2018, nil), (2019, 2019)] as [(Int, Int?)])
+    func 해가_바뀐_뒤_출생연도를_열면_목록을_갱신하고_벗어난_선택만_비운다(selected: Int, expected: Int?) {
+        let viewModel = ChildRegistrationViewModel(birthYear: selected, currentYear: 2026)
+
+        viewModel.present(.birthYear, currentYear: 2027)
+
+        #expect(viewModel.birthYears == [2024, 2023, 2022, 2021, 2020, 2019])
+        #expect(viewModel.birthYear == expected)
+        #expect(viewModel.presentedPicker == .birthYear)
     }
 
     @Test func 출생월은_1월부터_12월까지_고를_수_있다() {

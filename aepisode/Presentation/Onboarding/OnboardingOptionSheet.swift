@@ -49,6 +49,7 @@ struct OnboardingOptionSheet<Value: Hashable>: View {
                 }
                 .padding(.horizontal, 24)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowsHeight = $0 }
+                .padding(.bottom, Self.bottomSpace)
             }
             .scrollBounceBehavior(.basedOnSize)
         }

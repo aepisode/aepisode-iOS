@@ -54,7 +54,7 @@ struct GuardianConsentView: View {
     }
 
     private var emailField: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: 8) {
             Text("이메일 주소")
                 .font(.subheadline.weight(.semibold))
             TextField("이메일 주소를 입력해 주세요", text: $viewModel.email)

@@ -33,9 +33,7 @@ struct OnboardingCheckbox: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                Image(systemName: isOn ? "checkmark.square.fill" : "square")
-                    .font(.title2)
-                    .foregroundStyle(isOn ? Color.primary : Color.secondary)
+                OnboardingCheckboxIcon(isOn: isOn)
                 Text(title)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(.primary)
@@ -46,6 +44,16 @@ struct OnboardingCheckbox: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+struct OnboardingCheckboxIcon: View {
+    let isOn: Bool
+
+    var body: some View {
+        Image(systemName: isOn ? "checkmark.square.fill" : "square")
+            .font(.title2)
+            .foregroundStyle(isOn ? Color.primary : Color.secondary)
     }
 }
 
@@ -84,7 +92,7 @@ struct OnboardingFieldBackground: ViewModifier {
 
 extension View {
     func onboardingField(isError: Bool = false) -> some View {
-        modifier(OnboardingFieldBackground(isError: isError))
+        return modifier(OnboardingFieldBackground(isError: isError))
     }
 }
 
