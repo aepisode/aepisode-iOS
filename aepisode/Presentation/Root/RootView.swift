@@ -46,6 +46,11 @@ struct RootView: View {
         .tint(.inkSecondary)
         .frame(maxWidth: .infinity, minHeight: 78)
         .background(.white)
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(.dividerLine)
+                .frame(height: 1)
+        }
     }
 
     @ViewBuilder

@@ -36,7 +36,7 @@ struct StoryListView: View {
                 .id(request.tab)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        .overlay(alignment: .bottomTrailing) {
             StoryCreationButton()
         }
         .background(.white)
@@ -94,6 +94,7 @@ struct StoryListView: View {
                 emptyStories
                     .padding(.top, 93)
                     .padding(.horizontal, 32)
+                    .bottomSpaceForStoryCreationButton()
             }
         case let .loaded(stories):
             ScrollView {
@@ -113,6 +114,7 @@ struct StoryListView: View {
                     .padding(.top, tab == .recommended ? 31 : 40)
                 }
                 .padding(.horizontal, 32)
+                .bottomSpaceForStoryCreationButton()
             }
         case .failed:
             ContentUnavailableView {

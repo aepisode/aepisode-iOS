@@ -22,7 +22,16 @@ struct StoryCreationButton: View {
         .accessibilityLabel("동화 만들기")
         .padding(.trailing, 27)
         .padding(.vertical, 19)
-        .frame(maxWidth: .infinity, alignment: .trailing)
-        .background(.white)
+    }
+}
+
+extension View {
+    /// iOS 17에서 safeAreaInset으로 버튼을 놓으면 버튼 옆으로 지나가는 행이 눌리지 않아, overlay와 이 여백을 함께 쓴다.
+    func bottomSpaceForStoryCreationButton() -> some View {
+        return VStack(spacing: 0) {
+            self
+            StoryCreationButton()
+                .hidden()
+        }
     }
 }

@@ -36,7 +36,7 @@ struct MainView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        .overlay(alignment: .bottomTrailing) {
             StoryCreationButton()
         }
         .background(.white)
@@ -125,6 +125,7 @@ struct MainView: View {
             }
             .padding(.top, 32)
             .padding(.horizontal, 32)
+            .bottomSpaceForStoryCreationButton()
         }
     }
 }
