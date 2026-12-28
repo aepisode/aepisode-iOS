@@ -17,6 +17,9 @@ enum AppRoute: Hashable {
     case privacyConsent
     case starHistory
     case settings
+    case logoutConfirmation
+    case withdrawalConfirmation
+    case withdrawalComplete
     case login
     case onboarding
 }

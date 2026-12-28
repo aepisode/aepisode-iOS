@@ -45,11 +45,29 @@ struct RootView: View {
             StarHistoryView()
         case .settings:
             SettingsView()
+        case .logoutConfirmation:
+            LogoutConfirmationView(onLogout: resetToLogin)
+        case .withdrawalConfirmation:
+            WithdrawalConfirmationView(onWithdraw: showWithdrawalComplete)
+        case .withdrawalComplete:
+            WithdrawalCompleteView(onReturnToStart: resetToLogin)
         case .login:
             LoginView()
         case .onboarding:
             OnboardingView()
         }
+    }
+
+    private func showWithdrawalComplete() {
+        guard path.last != .withdrawalComplete else {
+            return
+        }
+        path.append(.withdrawalComplete)
+    }
+
+    private func resetToLogin() {
+        // TODO(#49): 로그인 상태에 따라 앱 첫 화면을 바꾸는 전체 흐름으로 교체한다.
+        path = [.login]
     }
 }
 
