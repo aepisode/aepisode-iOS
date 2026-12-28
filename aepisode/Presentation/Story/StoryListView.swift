@@ -42,6 +42,8 @@ struct StoryListView: View {
         .background(.white)
         .navigationTitle("동화 모음")
         .navigationBarTitleDisplayMode(.inline)
+        // editor 역할은 뒤로 가기 버튼의 글자를 숨기고 화살표만 남긴다.
+        .toolbarRole(.editor)
         .toolbar {
             // 본문에 큰 제목이 있어 막대의 제목 자리를 비운다. navigationTitle은 다음 화면의 뒤로 가기 버튼에 쓰인다.
             ToolbarItem(placement: .principal) {

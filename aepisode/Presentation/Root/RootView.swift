@@ -21,6 +21,8 @@ struct RootView: View {
                     destination(for: route)
                 }
         }
+        // 뒤로 가기 화살표 색은 화면 안에서 바꿀 수 없어 NavigationStack에서 정한다.
+        .tint(isLightOnlyScreen ? .ink : nil)
         .preferredColorScheme(isLightOnlyScreen ? .light : nil)
     }
 
