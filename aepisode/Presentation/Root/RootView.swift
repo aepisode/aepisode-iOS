@@ -48,7 +48,11 @@ struct RootView: View {
         case .login:
             LoginView()
         case .onboarding:
-            OnboardingView()
+            TermsAgreementView(onContinue: { path.append(.guardianConsent) })
+        case .guardianConsent:
+            GuardianConsentView(onSent: { path.append(.childRegistration) })
+        case .childRegistration:
+            ChildRegistrationView(onStart: { path.removeAll() })
         }
     }
 }
