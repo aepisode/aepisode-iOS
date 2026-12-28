@@ -9,4 +9,7 @@
 protocol ViewModelFactory {
     func makeMainViewModel() -> MainViewModel
     func makeStoryListViewModel(initialTab: StoryListTab) -> StoryListViewModel
+    func makeConversationGuideListViewModel() -> ConversationGuideListViewModel
+    func makeConversationGuideDetailViewModel(guide: ConversationGuide) -> ConversationGuideDetailViewModel
+    func makeStarHistoryViewModel() -> StarHistoryViewModel
 }

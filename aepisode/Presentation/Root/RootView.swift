@@ -29,7 +29,8 @@ struct RootView: View {
     private var isLightOnlyScreen: Bool {
         switch path.last {
         case nil, .storyList,
-             .myPage, .accountInfo, .childManagement, .termsAndConsent, .settings:
+             .myPage, .accountInfo, .childManagement, .termsAndConsent, .settings,
+             .conversationGuideList, .conversationGuideDetail, .conversationGuideBeforeViewing, .starHistory:
             return true
         default:
             return false
@@ -74,13 +75,13 @@ struct RootView: View {
         case .termsAndConsent:
             TermsAndConsentView()
         case .conversationGuideList:
-            ConversationGuideListView()
-        case .conversationGuideDetail:
-            ConversationGuideDetailView()
-        case .conversationGuideBeforeViewing:
-            ConversationGuideBeforeViewingView()
+            ConversationGuideListView(viewModel: viewModelFactory.makeConversationGuideListViewModel())
+        case let .conversationGuideDetail(guide):
+            ConversationGuideDetailView(viewModel: viewModelFactory.makeConversationGuideDetailViewModel(guide: guide))
+        case let .conversationGuideBeforeViewing(story):
+            ConversationGuideBeforeViewingView(story: story)
         case .starHistory:
-            StarHistoryView()
+            StarHistoryView(viewModel: viewModelFactory.makeStarHistoryViewModel())
         case .settings:
             SettingsView()
         case .splash:
