@@ -1,0 +1,7 @@
+NanumSquareRound (나눔스퀘어라운드) Regular, Bold
+Version 1.000
+
+Copyright 2017 NAVER Corporation. All rights reserved. Font designed by Sandoll Communications Inc.
+
+이 앱에는 네이버에서 제공한 나눔스퀘어라운드 글꼴이 적용되어 있습니다.
+배포처와 저작권 안내: https://hangeul.naver.com/font
