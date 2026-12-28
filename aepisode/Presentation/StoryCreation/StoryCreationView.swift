@@ -8,9 +8,95 @@
 import SwiftUI
 
 struct StoryCreationView: View {
+    @State private var viewModel: StoryCreationViewModel
+    @Environment(\.dismiss) private var dismiss
+
+    init(viewModel: StoryCreationViewModel = StoryCreationViewModel()) {
+        _viewModel = State(initialValue: viewModel)
+    }
+
     var body: some View {
-        Text("동화 만들기 화면이 들어갈 자리입니다")
-            .navigationTitle("동화 만들기")
+        content
+            .background(Color(.systemBackground))
+            .navigationBarTitleDisplayMode(.inline)
+            // 단계가 한 화면 안에서 바뀌므로, 밀어서 뒤로 가면 작성하던 내용이 확인 없이 사라진다. 기본 뒤로 가기를 막는다.
+            .navigationBarBackButtonHidden()
+            .toolbar(showsBackButton ? .visible : .hidden, for: .navigationBar)
+            .toolbar {
+                if showsBackButton {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("고민 입력으로 돌아가기", systemImage: "chevron.left", action: viewModel.returnToWorry)
+                            .tint(.primary)
+                    }
+                }
+            }
+    }
+
+    private var showsBackButton: Bool {
+        guard !viewModel.flow.isConfirmingCancel else {
+            return false
+        }
+        return viewModel.flow.step == .fixingWorry || viewModel.flow.step == .reviewingScript
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if viewModel.flow.isConfirmingCancel {
+            CreationCancelView(
+                hasScript: viewModel.flow.script != nil,
+                onContinue: viewModel.continueWriting,
+                onLeave: { dismiss() },
+            )
+        } else {
+            stepContent
+        }
+    }
+
+    @ViewBuilder
+    private var stepContent: some View {
+        switch viewModel.flow.step {
+        case .writingWorry:
+            WorryInputView(viewModel: viewModel, onCancel: cancelWorry)
+        case .fixingWorry:
+            WorryFixView(viewModel: viewModel)
+        case .draftingScript:
+            ScriptDraftingView(onCancel: viewModel.requestCancel, onShowScript: viewModel.showDraftedScript)
+        case .reviewingScript:
+            if let script = viewModel.flow.script {
+                ScriptReviewView(
+                    script: script,
+                    hasUsedFreeRewrite: viewModel.flow.hasUsedFreeRewrite,
+                    onEdit: viewModel.startEditing,
+                    onRewrite: viewModel.rewriteScript,
+                    onStartProduction: viewModel.startProduction,
+                )
+            }
+        case .editingScript:
+            if let script = viewModel.flow.script {
+                ScriptEditView(script: script, onCancel: viewModel.cancelEditing, onSave: viewModel.saveEditing)
+            }
+        case let .producing(stage):
+            StoryProductionView(stage: stage, storyTitle: storyTitle, onCheck: viewModel.checkProduction)
+        case .completed:
+            // TODO(#49): 바로 보기는 동화 재생, 내 동화에서 보기는 내 동화 목록으로 연결한다. 지금은 화면을 닫는다.
+            StoryCompletedView(storyTitle: storyTitle, onPlay: { dismiss() }, onShowMyStories: { dismiss() })
+        case .failed:
+            // TODO(#49): 내 동화 보기를 내 동화 목록으로 연결한다. 지금은 화면을 닫는다.
+            StoryProductionFailedView(onRetry: viewModel.retryAfterFailure, onShowMyStories: { dismiss() })
+        }
+    }
+
+    private var storyTitle: String {
+        return viewModel.flow.script?.title ?? ""
+    }
+
+    private func cancelWorry() {
+        // 적은 내용이 없으면 사라질 것도 없으므로 확인하지 않고 나간다.
+        if viewModel.worryIssue == .empty {
+            dismiss()
+        } else {
+            viewModel.requestCancel()
+        }
     }
 }
 
