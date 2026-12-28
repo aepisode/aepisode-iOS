@@ -31,6 +31,10 @@ struct PreviewViewModelFactory: ViewModelFactory {
     func makeStarHistoryViewModel() -> StarHistoryViewModel {
         return .sample()
     }
+
+    func makeStoryPlayerViewModel(story: Story) -> StoryPlayerViewModel {
+        return StoryPlayerViewModel(story: story, playback: StoryPlayerSample.playback)
+    }
 }
 
 private nonisolated struct PreviewStoryRepository: StoryRepository {
@@ -42,9 +46,9 @@ private nonisolated struct PreviewStoryRepository: StoryRepository {
 
     func fetchRecommendedStories() async throws -> [Story] {
         return [
-            Story(id: "preview-1", title: "사뿐사뿐 구름 신발", topic: "집에서 걷기"),
-            Story(id: "preview-2", title: "장난감들이 집을 잃었어요", topic: "장난감 정리"),
-            Story(id: "preview-3", title: "무지개 밭의 일곱 가지 맛", topic: "골고루 먹기"),
+            Story(id: "preview-1", title: "사뿐사뿐 구름 신발", topic: "집에서 걷기", isRecommended: true),
+            Story(id: "preview-2", title: "장난감들이 집을 잃었어요", topic: "장난감 정리", isRecommended: true),
+            Story(id: "preview-3", title: "무지개 밭의 일곱 가지 맛", topic: "골고루 먹기", isRecommended: true),
         ]
     }
 }

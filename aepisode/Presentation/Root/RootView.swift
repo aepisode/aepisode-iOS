@@ -28,12 +28,26 @@ struct RootView: View {
 
     private var isLightOnlyScreen: Bool {
         switch path.last {
-        case nil, .storyList,
+        case nil, .storyList, .storyPlayer,
              .myPage, .accountInfo, .childManagement, .termsAndConsent, .settings,
              .conversationGuideList, .conversationGuideDetail, .conversationGuideBeforeViewing, .starHistory:
             return true
         default:
             return false
+        }
+    }
+
+    private func returnToStoryList(from story: Story) {
+        let listIndex = path.lastIndex { route in
+            if case .storyList = route {
+                return true
+            }
+            return false
+        }
+        if let listIndex {
+            path.removeSubrange((listIndex + 1)...)
+        } else {
+            path = [.storyList(story.isRecommended ? .recommended : .myStories)]
         }
     }
 
@@ -63,7 +77,9 @@ struct RootView: View {
         case let .storyList(initialTab):
             StoryListView(viewModel: viewModelFactory.makeStoryListViewModel(initialTab: initialTab))
         case let .storyPlayer(story):
-            StoryPlayerView(story: story)
+            StoryPlayerView(viewModel: viewModelFactory.makeStoryPlayerViewModel(story: story)) {
+                returnToStoryList(from: story)
+            }
         case .storyCreation:
             StoryCreationView()
         case .myPage:
