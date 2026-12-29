@@ -6,15 +6,16 @@
 //
 
 enum AppRoute: Hashable {
-    case storyList
+    case storyList(StoryListTab)
     case storyPlayer(Story)
     case storyCreation
     case myPage
-    case profileManagement
+    case accountInfo
     case childManagement
-    case termsOfService
-    case privacyPolicy
-    case privacyConsent
+    case termsAndConsent
+    case conversationGuideList
+    case conversationGuideDetail
+    case conversationGuideBeforeViewing
     case starHistory
     case settings
     case splash

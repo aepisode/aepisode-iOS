@@ -22,7 +22,11 @@ final class DIContainer: ViewModelFactory {
         self.storyRepository = storyRepository
     }
 
-    func makeStoryListViewModel() -> StoryListViewModel {
-        return StoryListViewModel(storyRepository: storyRepository)
+    func makeMainViewModel() -> MainViewModel {
+        return MainViewModel(storyRepository: storyRepository)
+    }
+
+    func makeStoryListViewModel(initialTab: StoryListTab) -> StoryListViewModel {
+        return StoryListViewModel(storyRepository: storyRepository, initialTab: initialTab)
     }
 }

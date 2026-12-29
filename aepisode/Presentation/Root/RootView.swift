@@ -13,34 +13,71 @@ struct RootView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            MainView()
+            MainView(viewModel: viewModelFactory.makeMainViewModel())
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    temporaryMenu
+                }
                 .navigationDestination(for: AppRoute.self) { route in
                     destination(for: route)
                 }
+        }
+        // 뒤로 가기 화살표 색은 화면 안에서 바꿀 수 없어 NavigationStack에서 정한다.
+        .tint(isLightOnlyScreen ? .ink : nil)
+        .preferredColorScheme(isLightOnlyScreen ? .light : nil)
+    }
+
+    private var isLightOnlyScreen: Bool {
+        switch path.last {
+        case nil, .storyList:
+            return true
+        default:
+            return false
+        }
+    }
+
+    // TODO(#49): 하단 탭이 생기면 임시 이동 메뉴를 지운다.
+    private var temporaryMenu: some View {
+        return Menu("임시 이동 메뉴", systemImage: "ellipsis.circle") {
+            Button("마이페이지") { path.append(.myPage) }
+            Button("시작 화면") { path.append(.splash) }
+            Button("로그인") { path.append(.login) }
+            Button("로그인 실패") { path.append(.loginFailure) }
+            Button("온보딩") { path.append(.onboarding) }
+        }
+        .font(.footnote)
+        .tint(.inkSecondary)
+        .frame(maxWidth: .infinity, minHeight: 78)
+        .background(.white)
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(.dividerLine)
+                .frame(height: 1)
         }
     }
 
     @ViewBuilder
     private func destination(for route: AppRoute) -> some View {
         switch route {
-        case .storyList:
-            StoryListView(viewModel: viewModelFactory.makeStoryListViewModel())
+        case let .storyList(initialTab):
+            StoryListView(viewModel: viewModelFactory.makeStoryListViewModel(initialTab: initialTab))
         case let .storyPlayer(story):
             StoryPlayerView(story: story)
         case .storyCreation:
             StoryCreationView()
         case .myPage:
             MyPageView()
-        case .profileManagement:
-            ProfileManagementView()
+        case .accountInfo:
+            AccountInfoView()
         case .childManagement:
             ChildManagementView()
-        case .termsOfService:
-            TermsOfServiceView()
-        case .privacyPolicy:
-            PrivacyPolicyView()
-        case .privacyConsent:
-            PrivacyConsentView()
+        case .termsAndConsent:
+            TermsAndConsentView()
+        case .conversationGuideList:
+            ConversationGuideListView()
+        case .conversationGuideDetail:
+            ConversationGuideDetailView()
+        case .conversationGuideBeforeViewing:
+            ConversationGuideBeforeViewingView()
         case .starHistory:
             StarHistoryView()
         case .settings:

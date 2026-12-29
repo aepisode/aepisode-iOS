@@ -15,29 +15,40 @@ final class StoryListViewModel {
         case failed
     }
 
-    private(set) var state: State = .loading
+    var selectedTab: StoryListTab
+    private var states: [StoryListTab: State] = [:]
     private let storyRepository: any StoryRepository
 
-    init(storyRepository: any StoryRepository) {
+    init(storyRepository: any StoryRepository, initialTab: StoryListTab = .myStories) {
         self.storyRepository = storyRepository
+        selectedTab = initialTab
     }
 
-    func load() async {
-        if state == .failed {
-            state = .loading
+    func state(for tab: StoryListTab) -> State {
+        return states[tab] ?? .loading
+    }
+
+    func load(_ tab: StoryListTab) async {
+        if state(for: tab) == .failed {
+            states[tab] = .loading
         }
         do {
-            let stories = try await storyRepository.fetchStories()
-            state = .loaded(stories)
+            let stories: [Story] = switch tab {
+            case .myStories:
+                try await storyRepository.fetchStories()
+            case .recommended:
+                try await storyRepository.fetchRecommendedStories()
+            }
+            try Task.checkCancellation()
+            states[tab] = .loaded(stories)
         } catch {
-            // 화면이 사라져 취소된 요청은 실패로 보여 주지 않는다.
             guard !Task.isCancelled else {
                 return
             }
-            if case .loaded = state {
+            if case .loaded = state(for: tab) {
                 return
             }
-            state = .failed
+            states[tab] = .failed
         }
     }
 }
