@@ -47,6 +47,12 @@ struct RootView: View {
             SettingsView()
         case .splash:
             SplashView(onFinish: replaceSplashWithLogin)
+        case .logoutConfirmation:
+            LogoutConfirmationView(onLogout: resetToLogin)
+        case .withdrawalConfirmation:
+            WithdrawalConfirmationView(onWithdraw: showWithdrawalComplete)
+        case .withdrawalComplete:
+            WithdrawalCompleteView(onReturnToStart: resetToLogin)
         case .login:
             LoginView(
                 onNewUser: { path.append(.onboarding) },
@@ -79,6 +85,18 @@ struct RootView: View {
         } else {
             path.append(.login)
         }
+    }
+
+    private func showWithdrawalComplete() {
+        guard path.last != .withdrawalComplete else {
+            return
+        }
+        path.append(.withdrawalComplete)
+    }
+
+    private func resetToLogin() {
+        // TODO(#49): 로그인 상태에 따라 앱 첫 화면을 바꾸는 전체 흐름으로 교체한다.
+        path = [.login]
     }
 }
 
