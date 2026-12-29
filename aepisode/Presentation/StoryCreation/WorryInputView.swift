@@ -25,12 +25,14 @@ struct WorryInputView: View {
             )
             .padding(.bottom, 14)
 
-            if viewModel.showsSuggestions {
+            if viewModel.showsLengthGuide {
                 Text(viewModel.worryIssue == nil ? "입력 완료" : lengthGuide)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .padding(.bottom, 32)
+            }
 
+            if viewModel.showsSuggestions {
                 suggestionList
             }
         } actions: {

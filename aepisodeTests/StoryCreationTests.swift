@@ -103,6 +103,59 @@ struct StoryCreationFlowTests {
         #expect(flow.script == script)
     }
 
+    @Test(arguments: [("", "본문"), ("제목", ""), (" \n", "본문"), ("제목", " \t")])
+    func 제목이나_본문이_비면_수정을_저장하지_않는다(title: String, body: String) {
+        var flow = reviewingFlow()
+        flow.startEditing()
+
+        flow.saveEditing(title: title, body: body)
+
+        #expect(!StoryScript.canSave(title: title, body: body))
+        #expect(flow.step == .editingScript)
+        #expect(flow.script == script)
+    }
+
+    @Test(arguments: ["", " ", "\n"])
+    func 고민이_그대로면_수정한_대본과_다시_쓰기_사용_여부를_지킨다(trailingSpace: String) {
+        var flow = reviewingFlow()
+        flow.rewriteScript()
+        flow.finishDrafting(script)
+        flow.startEditing()
+        flow.saveEditing(title: "새 제목", body: "새 본문")
+
+        flow.returnToWorry()
+        flow.worry += trailingSpace
+        flow.submitWorry()
+
+        #expect(flow.step == .reviewingScript)
+        #expect(flow.script?.title == "새 제목")
+        #expect(flow.hasUsedFreeRewrite)
+    }
+
+    @Test func 제작에_실패한_뒤에도_고민이_그대로면_대본을_지킨다() {
+        var flow = reviewingFlow()
+        flow.startProduction()
+        flow.failProduction()
+        flow.retryAfterFailure()
+
+        flow.returnToWorry()
+        flow.submitWorry()
+
+        #expect(flow.step == .reviewingScript)
+        #expect(flow.script == script)
+    }
+
+    @Test func 고민을_바꾸면_대본을_새로_만든다() {
+        var flow = reviewingFlow()
+
+        flow.returnToWorry()
+        flow.worry = "잠들기 전에 더 놀고 싶어 해요"
+        flow.submitWorry()
+
+        #expect(flow.step == .draftingScript)
+        #expect(flow.script == nil)
+    }
+
     @Test func 제작에_실패하면_대본을_유지한_채_대본_확인으로_돌아간다() {
         var flow = reviewingFlow()
         flow.startProduction()
@@ -168,6 +221,34 @@ struct StoryCreationViewModelTests {
 
         viewModel.worry = ""
         #expect(viewModel.showsSuggestions)
+    }
+
+    @Test func 추천_목록을_접어도_고칠_것이_있으면_글자_수_기준을_보여_준다() {
+        let viewModel = StoryCreationViewModel()
+        viewModel.applySuggestion(.toothbrushing)
+        viewModel.applySuggestion(.bedtime)
+        #expect(!viewModel.showsLengthGuide)
+
+        viewModel.worry = "양치"
+        #expect(!viewModel.showsSuggestions)
+        #expect(viewModel.showsLengthGuide)
+
+        viewModel.worry = String(repeating: "가", count: 301)
+        #expect(viewModel.showsLengthGuide)
+    }
+
+    @Test func 고민을_비워도_만든_대본이_있으면_취소할_때_확인한다() {
+        let viewModel = StoryCreationViewModel()
+        #expect(!viewModel.needsCancelConfirmation)
+
+        viewModel.applySuggestion(.toothbrushing)
+        #expect(viewModel.needsCancelConfirmation)
+
+        viewModel.submitWorry()
+        viewModel.showDraftedScript()
+        viewModel.returnToWorry()
+        viewModel.worry = ""
+        #expect(viewModel.needsCancelConfirmation)
     }
 
     @Test func 입력_오류에서_추천_문장으로_채우면_고민_입력으로_돌아간다() {

@@ -38,6 +38,16 @@ final class StoryCreationViewModel {
         return !hasSwitchedSuggestion
     }
 
+    /// 추천 목록을 접어도 고칠 것이 있으면 글자 수 기준은 계속 알려 준다.
+    var showsLengthGuide: Bool {
+        return showsSuggestions || worryIssue != nil
+    }
+
+    /// 적은 고민도 만든 대본도 없으면 사라질 것이 없으므로 확인하지 않고 나간다.
+    var needsCancelConfirmation: Bool {
+        return worryIssue != .empty || flow.script != nil
+    }
+
     func applySuggestion(_ suggestion: WorrySuggestion) {
         if let appliedSuggestion, appliedSuggestion != suggestion {
             hasSwitchedSuggestion = true

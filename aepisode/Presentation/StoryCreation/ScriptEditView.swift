@@ -41,13 +41,9 @@ struct ScriptEditView: View {
                     onSave(title, storyBody)
                 }
                 .buttonStyle(.storyCreationPrimary)
-                .disabled(isBlank(title) || isBlank(storyBody))
+                .disabled(!StoryScript.canSave(title: title, body: storyBody))
             }
         }
-    }
-
-    private func isBlank(_ text: String) -> Bool {
-        return text.allSatisfy(\.isWhitespace)
     }
 }
 

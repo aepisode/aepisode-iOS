@@ -28,6 +28,8 @@ nonisolated struct StoryCreationFlow: Equatable, Sendable {
     private(set) var script: StoryScript?
     private(set) var hasUsedFreeRewrite = false
     private(set) var isConfirmingCancel = false
+    /// 지금 대본을 만들 때 쓴 고민. 앞뒤 공백은 빼고 비교한다.
+    private var draftedWorry: String?
 
     /// 별은 제작을 시작할 때 쓰므로, 그 전까지만 작성을 그만둘 수 있다.
     var canCancel: Bool {
@@ -47,6 +49,13 @@ nonisolated struct StoryCreationFlow: Equatable, Sendable {
             step = .fixingWorry
             return
         }
+        // 고민이 그대로면 직접 수정한 대본과 다시 쓰기 사용 여부를 지키려고 새로 만들지 않는다.
+        let trimmedWorry = String(worry.trimmingWhitespace())
+        guard script == nil || trimmedWorry != draftedWorry else {
+            step = .reviewingScript
+            return
+        }
+        draftedWorry = trimmedWorry
         script = nil
         hasUsedFreeRewrite = false
         step = .draftingScript
@@ -90,7 +99,7 @@ nonisolated struct StoryCreationFlow: Equatable, Sendable {
     }
 
     mutating func saveEditing(title: String, body: String) {
-        guard step == .editingScript else {
+        guard step == .editingScript, StoryScript.canSave(title: title, body: body) else {
             return
         }
         script?.title = title

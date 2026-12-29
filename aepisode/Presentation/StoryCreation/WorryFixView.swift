@@ -11,7 +11,11 @@ struct WorryFixView: View {
     @Bindable var viewModel: StoryCreationViewModel
 
     var body: some View {
-        StoryCreationLayout(title: title, message: message, contentTopPadding: 36) {
+        StoryCreationLayout(
+            title: "조금 더 알려 주세요",
+            message: "아이의 행동이나 상황을 함께 적어 주세요.",
+            contentTopPadding: 36,
+        ) {
             StoryCreationTextField(title: "고민", lineCount: 4, text: $viewModel.worry)
                 .padding(.bottom, 20)
 
@@ -34,21 +38,6 @@ struct WorryFixView: View {
                     .buttonStyle(.storyCreationPrimary)
             }
         }
-    }
-
-    private var isTooLong: Bool {
-        if case .tooLong = viewModel.worryIssue {
-            return true
-        }
-        return false
-    }
-
-    private var title: String {
-        return isTooLong ? "조금만 줄여 주세요" : "조금 더 알려 주세요"
-    }
-
-    private var message: String {
-        return isTooLong ? "꼭 필요한 상황만 남겨 주세요." : "아이의 행동이나 상황을 함께 적어 주세요."
     }
 
     private var statusText: String {

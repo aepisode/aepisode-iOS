@@ -91,11 +91,10 @@ struct StoryCreationView: View {
     }
 
     private func cancelWorry() {
-        // 적은 내용이 없으면 사라질 것도 없으므로 확인하지 않고 나간다.
-        if viewModel.worryIssue == .empty {
-            dismiss()
-        } else {
+        if viewModel.needsCancelConfirmation {
             viewModel.requestCancel()
+        } else {
+            dismiss()
         }
     }
 }

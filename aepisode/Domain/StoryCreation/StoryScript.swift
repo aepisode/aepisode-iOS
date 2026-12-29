@@ -15,4 +15,8 @@ nonisolated struct StoryScript: Hashable, Sendable {
     var body: String
     let desirableEnding: Ending
     let undesirableEnding: Ending
+
+    static func canSave(title: String, body: String) -> Bool {
+        return !title.allSatisfy(\.isWhitespace) && !body.allSatisfy(\.isWhitespace)
+    }
 }

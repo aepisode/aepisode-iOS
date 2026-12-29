@@ -29,7 +29,7 @@ nonisolated enum WorryIssue: Equatable, Sendable {
     }
 }
 
-private nonisolated extension String {
+nonisolated extension String {
     func trimmingWhitespace() -> Substring {
         let withoutLeading = drop(while: \.isWhitespace)
         guard let lastIndex = withoutLeading.lastIndex(where: { !$0.isWhitespace }) else {
