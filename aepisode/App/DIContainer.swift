@@ -41,4 +41,8 @@ final class DIContainer: ViewModelFactory {
     func makeStarHistoryViewModel() -> StarHistoryViewModel {
         return .sample()
     }
+
+    func makeStoryPlayerViewModel(story: Story) -> StoryPlayerViewModel {
+        return StoryPlayerViewModel(story: story, playback: StoryPlayerSample.playback)
+    }
 }

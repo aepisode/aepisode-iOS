@@ -9,4 +9,5 @@ nonisolated struct Story: Identifiable, Hashable, Sendable {
     let id: String
     let title: String
     let topic: String
+    var isRecommended = false
 }

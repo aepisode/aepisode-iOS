@@ -9,11 +9,13 @@ import SwiftUI
 
 @main
 struct AepisodeApp: App {
+    @UIApplicationDelegateAdaptor private var appDelegate: AppDelegate
     private let container = DIContainer()
 
     var body: some Scene {
         WindowGroup {
             RootView(viewModelFactory: container)
+                .environment(\.landscapeLock, appDelegate.landscapeLock)
         }
     }
 }
