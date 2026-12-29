@@ -21,4 +21,6 @@ enum AppRoute: Hashable {
     case login
     case loginFailure
     case onboarding
+    case guardianConsent
+    case childRegistration
 }
