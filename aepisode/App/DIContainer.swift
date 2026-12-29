@@ -29,4 +29,16 @@ final class DIContainer: ViewModelFactory {
     func makeStoryListViewModel(initialTab: StoryListTab) -> StoryListViewModel {
         return StoryListViewModel(storyRepository: storyRepository, initialTab: initialTab)
     }
+
+    func makeConversationGuideListViewModel() -> ConversationGuideListViewModel {
+        return .sample()
+    }
+
+    func makeConversationGuideDetailViewModel(guide: ConversationGuide) -> ConversationGuideDetailViewModel {
+        return ConversationGuideDetailViewModel(guide: guide)
+    }
+
+    func makeStarHistoryViewModel() -> StarHistoryViewModel {
+        return .sample()
+    }
 }

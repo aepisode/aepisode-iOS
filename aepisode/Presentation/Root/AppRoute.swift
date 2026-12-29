@@ -14,8 +14,8 @@ enum AppRoute: Hashable {
     case childManagement
     case termsAndConsent
     case conversationGuideList
-    case conversationGuideDetail
-    case conversationGuideBeforeViewing
+    case conversationGuideDetail(ConversationGuide)
+    case conversationGuideBeforeViewing(Story)
     case starHistory
     case settings
     case splash

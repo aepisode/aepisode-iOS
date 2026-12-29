@@ -19,6 +19,18 @@ struct PreviewViewModelFactory: ViewModelFactory {
             initialTab: initialTab,
         )
     }
+
+    func makeConversationGuideListViewModel() -> ConversationGuideListViewModel {
+        return .sample()
+    }
+
+    func makeConversationGuideDetailViewModel(guide: ConversationGuide) -> ConversationGuideDetailViewModel {
+        return ConversationGuideDetailViewModel(guide: guide)
+    }
+
+    func makeStarHistoryViewModel() -> StarHistoryViewModel {
+        return .sample()
+    }
 }
 
 private nonisolated struct PreviewStoryRepository: StoryRepository {
