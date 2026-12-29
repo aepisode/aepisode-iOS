@@ -27,6 +27,14 @@
 - 비밀 값 파일 목록은 `hooks.config.json`의 `secretGuard.patterns`, `.claude/settings.json`의 `deny`, `AGENTS.md`의 "읽지 않는 경로", `.gitignore` 네 곳에 있습니다. 하나를 바꾸면 넷을 함께 고치고 훅 테스트를 실행하세요. 네 곳이 다르면 `secret-patterns.test.mjs`가 실패합니다.
 - 훅 스크립트를 고치면 `node --test '.agents/hooks/test/*.test.mjs'`로 확인하세요.
 
+## Codex에서 공통 명세를 조회할 때
+
+Codex의 기본 샌드박스는 네트워크를 막습니다([공식 문서](https://learn.chatgpt.com/docs/agent-approvals-security)). 그래서 `gh`에 로그인돼 있어도 `aepisode-context` 스킬의 조회 스크립트가 `AUTH_REQUIRED`로 실패할 수 있습니다.
+
+- 먼저 일반 터미널에서 `node scripts/ai-context.mjs check`를 실행하세요. `READY`가 나오면 로그인이 아니라 샌드박스 문제이므로 다시 로그인하지 않아도 됩니다.
+- 샌드박스 문제이면 에이전트는 같은 명령을 샌드박스 밖에서 실행하도록 승인을 요청하고, 사람은 `node scripts/ai-context.mjs` 명령인지 확인한 뒤 그때마다 승인하세요. `codex exec`처럼 승인할 사람이 없는 실행에서는 요청이 바로 거절됩니다.
+- 네트워크를 항상 허용하는 설정(`sandbox_workspace_write.network_access`)은 이 스크립트뿐 아니라 샌드박스 안의 모든 명령에 적용되므로 팀 기본값으로 쓰지 않습니다.
+
 ## 고치는 방법
 
 - 지침, 스킬, 규칙 문서는 일반 코드처럼 브랜치에서 고쳐 PR로 올립니다.
