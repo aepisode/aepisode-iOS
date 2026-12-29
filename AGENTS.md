@@ -93,6 +93,7 @@
 | `commit` | 사용자가 커밋을 요청했을 때 |
 | `pr` | PR 제목과 본문을 쓰거나, 요청받아 PR을 만들 때 |
 | `team-issue` | 이슈를 쓰거나, 요청받아 GitHub 이슈를 등록할 때 |
+| `aepisode-context` | 기능 구현 계획, 정책 변경, 테스트 설계, 코드 리뷰에서 서비스 요구사항이나 정책을 확인할 때 |
 
 구현과 검증이 끝난 변경의 리뷰는 읽기 전용 하위 에이전트 `code-reviewer`(`.agents/agents/code-reviewer.md`)에게 목표·범위·완료 기준·검증 결과와 함께 맡기세요.
 보안에 민감한 변경은 사용자가 요청하거나 승인하면 읽기 전용 `security-reviewer`(`.agents/agents/security-reviewer.md`)에게도 맡깁니다(조건은 `team-task` 스킬 "6. 리뷰").
@@ -113,6 +114,7 @@
 | 토큰·개인정보·앱 데이터를 저장하는 코드(Keychain, UserDefaults, SQLiteData)를 쓰거나 리뷰할 때 | `.agents/agents/knowledge/mobile/ios-data-security.md` |
 | 커밋, 브랜치, 이슈, PR을 만들 때 | `docs/agents/git.md` |
 | 기능 구현, API 연동, 구조·기술 선택과 관련된 작업을 시작할 때 | `docs/agents/docs.md`의 "문서 목록"에서 관련 명세·가이드·조사 문서를, `rg '^# ' docs/decisions`로 나온 제목에서 관련 결정 문서를 찾아 읽기. 기존 문서와 다르게 가야 하면 먼저 알리세요 |
+| 구현하거나 리뷰할 기능의 서비스 요구사항·정책을 확인할 때 | `aepisode-context` 스킬로 조회한 공통 기획 명세. 비공개 원문이므로 공개 이슈·PR·코드·문서에 옮기지 마세요 |
 | 작업 중 다른 기능의 코드를 쓰거나 고치는데 왜 이런 구조인지 코드만으로 알 수 없을 때 | 추측하지 말고 `docs/decisions/`에서 그 타입·파일·폴더 이름을 검색해(예: `rg AppNavigation docs/decisions`) 나온 결정 문서 |
 | 문서를 새로 쓰거나 옮기거나 지울 때 | `docs/agents/docs.md`(무엇을 저장소에 두는지, 폴더, 형식) |
 | 훅이 작업을 막았을 때, 지침·훅·개인 설정을 고칠 때 | `docs/agents/harness.md` |
