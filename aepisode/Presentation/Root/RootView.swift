@@ -28,7 +28,8 @@ struct RootView: View {
 
     private var isLightOnlyScreen: Bool {
         switch path.last {
-        case nil, .storyList:
+        case nil, .storyList,
+             .myPage, .accountInfo, .childManagement, .termsAndConsent, .settings:
             return true
         default:
             return false
