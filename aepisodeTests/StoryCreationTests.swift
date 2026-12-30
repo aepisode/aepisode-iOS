@@ -221,13 +221,49 @@ struct StoryCreationFlowTests {
         #expect(flow.step == .draftingScript)
     }
 
+    @Test func 제작을_시작하기_전에는_어느_단계에서나_작성을_취소할_수_있다() {
+        var flow = StoryCreationFlow()
+        #expect(flow.canCancel)
+
+        flow.submitWorry()
+        #expect(flow.step == .fixingWorry)
+        #expect(flow.canCancel)
+
+        flow.worry = "이를 닦지 않아요"
+        flow.submitWorry()
+        #expect(flow.step == .draftingScript)
+        #expect(flow.canCancel)
+
+        flow.finishDrafting(script)
+        #expect(flow.canCancel)
+
+        flow.startEditing()
+        #expect(flow.step == .editingScript)
+        #expect(flow.canCancel)
+    }
+
     @Test func 제작을_시작하면_작성을_취소할_수_없다() {
+        var producing = reviewingFlow()
+        producing.startProduction()
+        var completed = producing
+        completed.completeProduction()
+        var failed = producing
+        failed.failProduction()
+
+        for var flow in [producing, completed, failed] {
+            flow.requestCancel()
+            #expect(!flow.isConfirmingCancel)
+        }
+    }
+
+    @Test func 다시_쓰는_중에_취소해도_만든_대본이_남아_있다() {
         var flow = reviewingFlow()
-        flow.startProduction()
+        flow.rewriteScript()
 
         flow.requestCancel()
 
-        #expect(!flow.isConfirmingCancel)
+        #expect(flow.isConfirmingCancel)
+        #expect(flow.script == script)
     }
 
     @Test func 제작_중이_아니면_완성이나_실패로_넘어가지_않는다() {
@@ -279,6 +315,9 @@ struct StoryCreationViewModelTests {
 
     @Test func 고민을_비워도_만든_대본이_있으면_취소할_때_확인한다() {
         let viewModel = StoryCreationViewModel()
+        #expect(!viewModel.needsCancelConfirmation)
+
+        viewModel.worry = " \n"
         #expect(!viewModel.needsCancelConfirmation)
 
         viewModel.applySuggestion(.toothbrushing)
