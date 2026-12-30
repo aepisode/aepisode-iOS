@@ -33,7 +33,7 @@ struct WorryIssueTests {
 }
 
 struct StoryCreationFlowTests {
-    private let script = WorrySuggestion.toothbrushing.sampleScript
+    private let script = StoryScriptSample.toothbrushing.script
 
     private func reviewingFlow() -> StoryCreationFlow {
         var flow = StoryCreationFlow()
