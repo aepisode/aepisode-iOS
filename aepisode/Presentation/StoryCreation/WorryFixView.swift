@@ -12,8 +12,8 @@ struct WorryFixView: View {
 
     var body: some View {
         StoryCreationLayout(
-            title: "조금 더 알려 주세요",
-            message: "아이의 행동이나 상황을 함께 적어 주세요.",
+            title: title,
+            message: message,
             contentTopPadding: 36,
         ) {
             StoryCreationTextField(title: "고민", lineCount: 4, text: $viewModel.worry)
@@ -30,13 +30,42 @@ struct WorryFixView: View {
                 minHeight: 150,
             )
         } actions: {
-            if viewModel.worryIssue == nil {
-                Button("대본 만들기", action: viewModel.submitWorry)
-                    .buttonStyle(.storyCreationPrimary)
-            } else {
+            switch viewModel.worryIssue {
+            case .empty, .tooShort:
                 Button("추천 문장으로 채우기", action: viewModel.fillWithSuggestion)
                     .buttonStyle(.storyCreationPrimary)
+            // 이미 충분히 쓴 고민이 추천 문장으로 덮여 사라지지 않게, 직접 고칠 때까지 기다린다.
+            case .tooLong, .containsPhoneNumber, nil:
+                Button("대본 만들기", action: viewModel.submitWorry)
+                    .buttonStyle(.storyCreationPrimary)
+                    .disabled(viewModel.worryIssue != nil)
             }
+        }
+    }
+
+    private var title: String {
+        switch viewModel.worryIssue {
+        case .empty, .tooShort:
+            return "조금 더 알려 주세요"
+        case .tooLong:
+            return "조금만 줄여 주세요"
+        case .containsPhoneNumber:
+            return "전화번호를 지워 주세요"
+        case nil:
+            return "고민을 다 적었어요"
+        }
+    }
+
+    private var message: String {
+        switch viewModel.worryIssue {
+        case .empty, .tooShort:
+            return "아이의 행동이나 상황을 함께 적어 주세요."
+        case .tooLong:
+            return "꼭 필요한 상황만 남겨 주세요."
+        case .containsPhoneNumber:
+            return "연락처는 빼고 상황만 적어 주세요."
+        case nil:
+            return "이제 대본을 만들 수 있어요."
         }
     }
 
@@ -48,14 +77,22 @@ struct WorryFixView: View {
             return "\(WorryIssue.minimumCount)자 이상 입력해 주세요."
         case let .tooLong(excess):
             return "\(WorryIssue.maximumCount)자를 \(excess)자 넘었어요."
+        case .containsPhoneNumber:
+            return "전화번호가 들어 있어요."
         case nil:
             return "입력 완료"
         }
     }
 }
 
-#Preview {
+#Preview("짧은 고민") {
     let viewModel = StoryCreationViewModel()
     viewModel.worry = "양치"
+    return WorryFixView(viewModel: viewModel)
+}
+
+#Preview("전화번호 포함") {
+    let viewModel = StoryCreationViewModel()
+    viewModel.worry = "이를 닦지 않아요. 010-0000-0000"
     return WorryFixView(viewModel: viewModel)
 }

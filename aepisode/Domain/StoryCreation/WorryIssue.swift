@@ -10,6 +10,7 @@ nonisolated enum WorryIssue: Equatable, Sendable {
     static let maximumCount = 300
 
     case empty
+    case containsPhoneNumber
     case tooShort
     case tooLong(excess: Int)
 
@@ -19,6 +20,8 @@ nonisolated enum WorryIssue: Equatable, Sendable {
         let trimmedCount = text.trimmingWhitespace().count
         if count == 0 {
             self = .empty
+        } else if text.containsPhoneNumber {
+            self = .containsPhoneNumber
         } else if count < Self.minimumCount {
             self = .tooShort
         } else if trimmedCount > Self.maximumCount {
@@ -30,6 +33,20 @@ nonisolated enum WorryIssue: Equatable, Sendable {
 }
 
 nonisolated extension String {
+    /// 휴대폰, 지역번호, 070, 050 번호를 찾는다. 1588 같은 대표번호는 개인 연락처가 아니라서 막지 않는다.
+    fileprivate var containsPhoneNumber: Bool {
+        // 더 긴 숫자의 일부를 전화번호로 보지 않도록 앞뒤에 숫자가 없는지 함께 확인한다.
+        let phoneNumber = #/
+            (?: ^ | [^0-9] )
+            (?: \+82 \)? [\s.\-\u{2010}-\u{2015}]{0,3} (?: \(? 0 \)? [\s.\-\u{2010}-\u{2015}]{0,3} )? \(? | 0 )
+            (?: 1[016789] | 2 | [3-6][1-5] | 70 | 50[0-9] )
+            \)? [\s.\-\u{2010}-\u{2015}]{0,3}
+            [0-9]{3,4} [\s.\-\u{2010}-\u{2015}]{0,3} [0-9]{4}
+            (?! [0-9] )
+        /#
+        return contains(phoneNumber)
+    }
+
     func trimmingWhitespace() -> Substring {
         let withoutLeading = drop(while: \.isWhitespace)
         guard let lastIndex = withoutLeading.lastIndex(where: { !$0.isWhitespace }) else {
