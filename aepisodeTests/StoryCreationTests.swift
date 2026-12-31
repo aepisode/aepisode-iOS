@@ -33,7 +33,7 @@ struct WorryIssueTests {
 }
 
 struct StoryCreationFlowTests {
-    private let script = WorrySuggestion.toothbrushing.sampleScript
+    private let script = StoryScript.preview
 
     private func reviewingFlow() -> StoryCreationFlow {
         var flow = StoryCreationFlow()
@@ -198,12 +198,54 @@ struct StoryCreationFlowTests {
 
         #expect(flow.step == .reviewingScript)
     }
+
+    @Test func 대본_생성에_실패하면_고민을_유지한_채_고민_입력으로_돌아간다() {
+        var flow = StoryCreationFlow()
+        flow.worry = "이를 닦지 않아요"
+        flow.submitWorry()
+
+        flow.failDrafting()
+
+        #expect(flow.step == .writingWorry)
+        #expect(flow.worry == "이를 닦지 않아요")
+        #expect(flow.script == nil)
+    }
+
+    @Test func 다시_쓰기에_실패하면_기존_대본과_무료_기회를_돌려준다() {
+        var flow = reviewingFlow()
+        flow.rewriteScript()
+        #expect(flow.hasUsedFreeRewrite)
+
+        flow.failDrafting()
+
+        #expect(flow.step == .reviewingScript)
+        #expect(flow.script == script)
+        #expect(!flow.hasUsedFreeRewrite)
+    }
+
+    @Test func 대본_작성_중이_아니면_생성에_실패해도_상태가_바뀌지_않는다() {
+        var flow = reviewingFlow()
+
+        flow.failDrafting()
+
+        #expect(flow.step == .reviewingScript)
+        #expect(flow.script == script)
+    }
 }
 
 @MainActor
 struct StoryCreationViewModelTests {
+    private let script = StoryScript.preview
+    private let rewrittenScript = StoryScript.previewRewritten
+
+    private func makeViewModel(
+        generate: @escaping @Sendable (String) async throws -> StoryScript = { _ in .preview },
+    ) -> StoryCreationViewModel {
+        return StoryCreationViewModel(scriptRepository: FakeStoryScriptRepository(onGenerate: generate))
+    }
+
     @Test func 추천_문장을_누르면_입력칸이_채워진다() {
-        let viewModel = StoryCreationViewModel()
+        let viewModel = makeViewModel()
 
         viewModel.applySuggestion(.toothbrushing)
 
@@ -213,7 +255,7 @@ struct StoryCreationViewModelTests {
     }
 
     @Test func 다른_문장으로_바꾸면_추천_목록을_접고_비우면_다시_보여_준다() {
-        let viewModel = StoryCreationViewModel()
+        let viewModel = makeViewModel()
 
         viewModel.applySuggestion(.toothbrushing)
         viewModel.applySuggestion(.bedtime)
@@ -224,7 +266,7 @@ struct StoryCreationViewModelTests {
     }
 
     @Test func 추천_목록을_접어도_고칠_것이_있으면_글자_수_기준을_보여_준다() {
-        let viewModel = StoryCreationViewModel()
+        let viewModel = makeViewModel()
         viewModel.applySuggestion(.toothbrushing)
         viewModel.applySuggestion(.bedtime)
         #expect(!viewModel.showsLengthGuide)
@@ -237,22 +279,22 @@ struct StoryCreationViewModelTests {
         #expect(viewModel.showsLengthGuide)
     }
 
-    @Test func 고민을_비워도_만든_대본이_있으면_취소할_때_확인한다() {
-        let viewModel = StoryCreationViewModel()
+    @Test func 고민을_비워도_만든_대본이_있으면_취소할_때_확인한다() async {
+        let viewModel = makeViewModel()
         #expect(!viewModel.needsCancelConfirmation)
 
         viewModel.applySuggestion(.toothbrushing)
         #expect(viewModel.needsCancelConfirmation)
 
         viewModel.submitWorry()
-        viewModel.showDraftedScript()
+        await viewModel.draftScript()
         viewModel.returnToWorry()
         viewModel.worry = ""
         #expect(viewModel.needsCancelConfirmation)
     }
 
     @Test func 입력_오류에서_추천_문장으로_채우면_고민_입력으로_돌아간다() {
-        let viewModel = StoryCreationViewModel()
+        let viewModel = makeViewModel()
         viewModel.worry = "양치"
         viewModel.submitWorry()
 
@@ -262,11 +304,11 @@ struct StoryCreationViewModelTests {
         #expect(viewModel.worryIssue == nil)
     }
 
-    @Test func 잠자리_고민은_첫_제작만_실패하고_다시_만들면_완성된다() {
-        let viewModel = StoryCreationViewModel()
+    @Test func 잠자리_고민은_첫_제작만_실패하고_다시_만들면_완성된다() async {
+        let viewModel = makeViewModel()
         viewModel.applySuggestion(.bedtime)
         viewModel.submitWorry()
-        viewModel.showDraftedScript()
+        await viewModel.draftScript()
 
         viewModel.startProduction()
         viewModel.checkProduction()
@@ -278,5 +320,280 @@ struct StoryCreationViewModelTests {
         viewModel.checkProduction()
         viewModel.checkProduction()
         #expect(viewModel.flow.step == .completed)
+    }
+
+    @Test func 컨테이너에_넣은_StoryScriptRepository로_대본을_생성한다() async {
+        let container = DIContainer(storyScriptRepository: FakeStoryScriptRepository { _ in script })
+        let viewModel = container.makeStoryCreationViewModel()
+        viewModel.applySuggestion(.toothbrushing)
+        viewModel.submitWorry()
+
+        await viewModel.draftScript()
+
+        #expect(viewModel.flow.step == .reviewingScript)
+        #expect(viewModel.flow.script == script)
+        #expect(!viewModel.showsDraftFailure)
+    }
+
+    @Test func 대본_생성에_성공하면_입력한_고민으로_요청하고_대본_확인으로_넘어간다() async {
+        let recorder = WorryRecorder()
+        let viewModel = makeViewModel { worry in
+            await recorder.record(worry)
+            return script
+        }
+        viewModel.applySuggestion(.toothbrushing)
+        viewModel.submitWorry()
+
+        await viewModel.draftScript()
+
+        #expect(await recorder.worries == [WorrySuggestion.toothbrushing.worry])
+        #expect(viewModel.flow.step == .reviewingScript)
+        #expect(viewModel.flow.script == script)
+        #expect(!viewModel.showsDraftFailure)
+    }
+
+    @Test func 대본_생성에_실패하면_고민을_유지한_채_안내하고_다시_시도할_수_있다() async {
+        let responses = ScriptResponseQueue([.failure(FakeError()), .success(script)])
+        let viewModel = makeViewModel { _ in
+            return try await responses.next()
+        }
+        viewModel.applySuggestion(.toothbrushing)
+        viewModel.submitWorry()
+
+        await viewModel.draftScript()
+        #expect(viewModel.flow.step == .writingWorry)
+        #expect(viewModel.worry == WorrySuggestion.toothbrushing.worry)
+        #expect(viewModel.flow.script == nil)
+        #expect(viewModel.showsDraftFailure)
+
+        viewModel.submitWorry()
+        await viewModel.draftScript()
+        #expect(viewModel.flow.step == .reviewingScript)
+        #expect(viewModel.flow.script == script)
+        #expect(!viewModel.showsDraftFailure)
+    }
+
+    @Test func 다시_쓰기에_실패하면_기존_대본과_무료_기회를_돌려주고_다시_시도할_수_있다() async {
+        let responses = ScriptResponseQueue([.success(script), .failure(FakeError()), .success(rewrittenScript)])
+        let viewModel = makeViewModel { _ in
+            return try await responses.next()
+        }
+        viewModel.applySuggestion(.toothbrushing)
+        viewModel.submitWorry()
+        await viewModel.draftScript()
+
+        viewModel.rewriteScript()
+        await viewModel.draftScript()
+        #expect(viewModel.flow.step == .reviewingScript)
+        #expect(viewModel.flow.script == script)
+        #expect(!viewModel.flow.hasUsedFreeRewrite)
+        #expect(viewModel.showsDraftFailure)
+
+        viewModel.rewriteScript()
+        await viewModel.draftScript()
+        #expect(viewModel.flow.step == .reviewingScript)
+        #expect(viewModel.flow.script == rewrittenScript)
+        #expect(viewModel.flow.hasUsedFreeRewrite)
+        #expect(!viewModel.showsDraftFailure)
+    }
+
+    @Test func 대본_생성_중_취소하면_실패로_보여_주지_않는다() async {
+        let gate = DraftGate()
+        let viewModel = makeViewModel { _ in
+            await gate.signalStart()
+            try await Task.sleep(for: .seconds(60))
+            return script
+        }
+        viewModel.applySuggestion(.toothbrushing)
+        viewModel.submitWorry()
+
+        let task = Task {
+            await viewModel.draftScript()
+        }
+        await gate.waitUntilStarted()
+        task.cancel()
+        await task.value
+
+        #expect(viewModel.flow.step == .draftingScript)
+        #expect(viewModel.flow.script == nil)
+        #expect(!viewModel.showsDraftFailure)
+    }
+
+    @Test func 취소_뒤에_늦게_돌아온_결과는_반영하지_않는다() async {
+        let gate = DraftGate()
+        let viewModel = makeViewModel { _ in
+            await gate.signalStartAndWait()
+            return script
+        }
+        viewModel.applySuggestion(.toothbrushing)
+        viewModel.submitWorry()
+
+        let task = Task {
+            await viewModel.draftScript()
+        }
+        await gate.waitUntilStarted()
+        task.cancel()
+        await gate.release()
+        await task.value
+
+        #expect(viewModel.flow.step == .draftingScript)
+        #expect(viewModel.flow.script == nil)
+        #expect(!viewModel.showsDraftFailure)
+    }
+
+    @Test func 저장소가_CancellationError를_던지면_실패로_보여_주지_않는다() async {
+        let viewModel = makeViewModel { _ in
+            throw CancellationError()
+        }
+        viewModel.applySuggestion(.toothbrushing)
+        viewModel.submitWorry()
+
+        await viewModel.draftScript()
+
+        #expect(viewModel.flow.step == .draftingScript)
+        #expect(!viewModel.showsDraftFailure)
+    }
+
+    @Test func 취소_뒤에_비취소_오류가_돌아와도_실패로_보여_주지_않는다() async {
+        let gate = DraftGate()
+        let viewModel = makeViewModel { _ in
+            await gate.signalStartAndWait()
+            throw FakeError()
+        }
+        viewModel.applySuggestion(.toothbrushing)
+        viewModel.submitWorry()
+
+        let task = Task {
+            await viewModel.draftScript()
+        }
+        await gate.waitUntilStarted()
+        task.cancel()
+        await gate.release()
+        await task.value
+
+        #expect(viewModel.flow.step == .draftingScript)
+        #expect(viewModel.flow.script == nil)
+        #expect(!viewModel.showsDraftFailure)
+    }
+
+    @Test func 이미_다른_단계로_바뀐_뒤에_오류가_돌아와도_실패_알림을_띄우지_않는다() async {
+        let gate = DraftGate()
+        let counter = CallCounter()
+        let viewModel = makeViewModel { _ in
+            if await counter.next() == 1 {
+                await gate.signalStartAndWait()
+                throw FakeError()
+            }
+            return script
+        }
+        viewModel.applySuggestion(.toothbrushing)
+        viewModel.submitWorry()
+
+        let firstTask = Task {
+            await viewModel.draftScript()
+        }
+        await gate.waitUntilStarted()
+
+        await viewModel.draftScript()
+        #expect(viewModel.flow.step == .reviewingScript)
+        #expect(viewModel.flow.script == script)
+
+        await gate.release()
+        await firstTask.value
+
+        #expect(viewModel.flow.step == .reviewingScript)
+        #expect(viewModel.flow.script == script)
+        #expect(!viewModel.showsDraftFailure)
+    }
+}
+
+struct SampleStoryScriptRepositoryTests {
+    @Test func 가짜_저장소는_고민에_맞는_샘플_대본을_돌려준다() async throws {
+        let repository = SampleStoryScriptRepository(delay: .zero, failsGeneration: false)
+
+        let toothbrushing = try await repository.generateScript(worry: "아이가 과자를 먹고 이를 닦지 않아요.")
+        let bedtime = try await repository.generateScript(worry: "잠들기 전에 더 놀고 싶어 해요.")
+
+        #expect(toothbrushing.title == "아름이와 속삭이는 칫솔")
+        #expect(bedtime.title == "잠나라로 가는 별 기차")
+    }
+
+    @Test func 실패_옵션을_켜면_오류를_던진다() async {
+        let repository = SampleStoryScriptRepository(delay: .zero, failsGeneration: true)
+
+        await #expect(throws: SampleStoryScriptRepository.SampleError.failed) {
+            try await repository.generateScript(worry: "이를 닦지 않아요.")
+        }
+    }
+}
+
+private struct FakeStoryScriptRepository: StoryScriptRepository {
+    let onGenerate: @Sendable (String) async throws -> StoryScript
+
+    func generateScript(worry: String) async throws -> StoryScript {
+        return try await onGenerate(worry)
+    }
+}
+
+private actor ScriptResponseQueue {
+    private var responses: [Result<StoryScript, FakeError>]
+
+    init(_ responses: [Result<StoryScript, FakeError>]) {
+        self.responses = responses
+    }
+
+    func next() throws -> StoryScript {
+        return try responses.removeFirst().get()
+    }
+}
+
+private actor WorryRecorder {
+    private(set) var worries: [String] = []
+
+    func record(_ worry: String) {
+        worries.append(worry)
+    }
+}
+
+private actor CallCounter {
+    private var count = 0
+
+    func next() -> Int {
+        count += 1
+        return count
+    }
+}
+
+private actor DraftGate {
+    private var hasStarted = false
+    private var startWaiter: CheckedContinuation<Void, Never>?
+    private var releaseWaiter: CheckedContinuation<Void, Never>?
+    private var isReleased = false
+
+    func signalStart() {
+        hasStarted = true
+        startWaiter?.resume()
+        startWaiter = nil
+    }
+
+    func signalStartAndWait() async {
+        signalStart()
+        if isReleased {
+            return
+        }
+        await withCheckedContinuation { releaseWaiter = $0 }
+    }
+
+    func waitUntilStarted() async {
+        if hasStarted {
+            return
+        }
+        await withCheckedContinuation { startWaiter = $0 }
+    }
+
+    func release() {
+        isReleased = true
+        releaseWaiter?.resume()
+        releaseWaiter = nil
     }
 }
