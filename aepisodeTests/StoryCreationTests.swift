@@ -176,7 +176,9 @@ struct StoryCreationFlowTests {
         flow.worry = "잠들기 전에 더 놀고 싶어 해요"
         flow.submitWorry()
         flow.failDrafting()
+        #expect(flow.step == .failed)
 
+        flow.retryAfterFailure()
         #expect(flow.step == .writingWorry)
         #expect(flow.worry == "잠들기 전에 더 놀고 싶어 해요")
         #expect(flow.script?.title == "수정한 제목")
@@ -231,26 +233,30 @@ struct StoryCreationFlowTests {
         #expect(flow.step == .reviewingScript)
     }
 
-    @Test func 대본_생성에_실패하면_고민을_유지한_채_고민_입력으로_돌아간다() {
+    @Test func 대본_생성에_실패하면_공통_실패_화면을_거쳐_고민을_유지한_채_고민_입력으로_돌아간다() {
         var flow = StoryCreationFlow()
         flow.worry = "이를 닦지 않아요"
         flow.submitWorry()
 
         flow.failDrafting()
+        #expect(flow.step == .failed)
 
+        flow.retryAfterFailure()
         #expect(flow.step == .writingWorry)
         #expect(flow.worry == "이를 닦지 않아요")
         #expect(flow.script == nil)
     }
 
-    @Test func 다시_쓰기에_실패하면_기존_대본과_무료_기회를_유지한다() {
+    @Test func 다시_쓰기에_실패하면_공통_실패_화면을_거쳐_기존_대본과_무료_기회를_유지한다() {
         var flow = reviewingFlow()
         flow.rewriteScript()
         #expect(flow.isDraftingRewrite)
         #expect(!flow.hasUsedFreeRewrite)
 
         flow.failDrafting()
+        #expect(flow.step == .failed)
 
+        flow.retryAfterFailure()
         #expect(flow.step == .reviewingScript)
         #expect(flow.script == script)
         #expect(!flow.hasUsedFreeRewrite)
@@ -367,7 +373,6 @@ struct StoryCreationViewModelTests {
 
         #expect(viewModel.flow.step == .reviewingScript)
         #expect(viewModel.flow.script == rewrittenScript)
-        #expect(!viewModel.showsDraftFailure)
     }
 
     @Test func 대본_생성에_성공하면_입력한_고민으로_요청하고_대본_확인으로_넘어간다() async {
@@ -384,10 +389,9 @@ struct StoryCreationViewModelTests {
         #expect(await recorder.requests == [.init(worry: WorrySuggestion.toothbrushing.worry, isRewrite: false)])
         #expect(viewModel.flow.step == .reviewingScript)
         #expect(viewModel.flow.script == script)
-        #expect(!viewModel.showsDraftFailure)
     }
 
-    @Test func 대본_생성에_실패하면_고민을_유지한_채_안내하고_다시_시도할_수_있다() async {
+    @Test func 대본_생성에_실패하면_실패_화면을_거쳐_고민을_유지한_채_다시_시도할_수_있다() async {
         let responses = ScriptResponseQueue([.failure(FakeError()), .success(script)])
         let viewModel = makeViewModel { _, _ in
             return try await responses.next()
@@ -396,19 +400,21 @@ struct StoryCreationViewModelTests {
         viewModel.submitWorry()
 
         await viewModel.draftScript()
-        #expect(viewModel.flow.step == .writingWorry)
+        #expect(viewModel.flow.step == .failed)
         #expect(viewModel.worry == WorrySuggestion.toothbrushing.worry)
         #expect(viewModel.flow.script == nil)
-        #expect(viewModel.showsDraftFailure)
+
+        viewModel.retryAfterFailure()
+        #expect(viewModel.flow.step == .writingWorry)
+        #expect(viewModel.worry == WorrySuggestion.toothbrushing.worry)
 
         viewModel.submitWorry()
         await viewModel.draftScript()
         #expect(viewModel.flow.step == .reviewingScript)
         #expect(viewModel.flow.script == script)
-        #expect(!viewModel.showsDraftFailure)
     }
 
-    @Test func 다시_쓰기에_실패하면_기존_대본과_무료_기회를_돌려주고_다시_시도할_수_있다() async {
+    @Test func 다시_쓰기에_실패하면_실패_화면을_거쳐_기존_대본과_무료_기회를_유지하고_다시_시도할_수_있다() async {
         let recorder = ScriptRequestRecorder()
         let responses = ScriptResponseQueue([.success(script), .failure(FakeError()), .success(rewrittenScript)])
         let viewModel = makeViewModel { worry, isRewrite in
@@ -421,10 +427,14 @@ struct StoryCreationViewModelTests {
 
         viewModel.rewriteScript()
         await viewModel.draftScript()
+        #expect(viewModel.flow.step == .failed)
+        #expect(viewModel.flow.script == script)
+        #expect(!viewModel.flow.hasUsedFreeRewrite)
+
+        viewModel.retryAfterFailure()
         #expect(viewModel.flow.step == .reviewingScript)
         #expect(viewModel.flow.script == script)
         #expect(!viewModel.flow.hasUsedFreeRewrite)
-        #expect(viewModel.showsDraftFailure)
 
         viewModel.rewriteScript()
         await viewModel.draftScript()
@@ -432,7 +442,6 @@ struct StoryCreationViewModelTests {
         #expect(viewModel.flow.step == .reviewingScript)
         #expect(viewModel.flow.script == rewrittenScript)
         #expect(viewModel.flow.hasUsedFreeRewrite)
-        #expect(!viewModel.showsDraftFailure)
     }
 
     @Test func 대본_생성_중_취소하면_실패로_보여_주지_않는다() async {
@@ -454,7 +463,6 @@ struct StoryCreationViewModelTests {
 
         #expect(viewModel.flow.step == .draftingScript)
         #expect(viewModel.flow.script == nil)
-        #expect(!viewModel.showsDraftFailure)
     }
 
     @Test func 취소_뒤에_늦게_돌아온_결과는_반영하지_않는다() async {
@@ -476,10 +484,9 @@ struct StoryCreationViewModelTests {
 
         #expect(viewModel.flow.step == .draftingScript)
         #expect(viewModel.flow.script == nil)
-        #expect(!viewModel.showsDraftFailure)
     }
 
-    @Test func 취소_없이_저장소가_CancellationError를_던지면_실패로_안내한다() async {
+    @Test func 취소_없이_저장소가_CancellationError를_던지면_실패_화면으로_이동한다() async {
         let viewModel = makeViewModel { _, _ in
             throw CancellationError()
         }
@@ -488,9 +495,12 @@ struct StoryCreationViewModelTests {
 
         await viewModel.draftScript()
 
+        #expect(viewModel.flow.step == .failed)
+        #expect(viewModel.worry == WorrySuggestion.toothbrushing.worry)
+
+        viewModel.retryAfterFailure()
         #expect(viewModel.flow.step == .writingWorry)
         #expect(viewModel.worry == WorrySuggestion.toothbrushing.worry)
-        #expect(viewModel.showsDraftFailure)
     }
 
     @Test func 취소_뒤에_비취소_오류가_돌아와도_실패로_보여_주지_않는다() async {
@@ -512,10 +522,9 @@ struct StoryCreationViewModelTests {
 
         #expect(viewModel.flow.step == .draftingScript)
         #expect(viewModel.flow.script == nil)
-        #expect(!viewModel.showsDraftFailure)
     }
 
-    @Test func 이미_다른_단계로_바뀐_뒤에_오류가_돌아와도_실패_알림을_띄우지_않는다() async {
+    @Test func 이미_다른_단계로_바뀐_뒤에_오류가_돌아와도_실패_화면으로_바꾸지_않는다() async {
         let gate = DraftGate()
         let counter = CallCounter()
         let viewModel = makeViewModel { _, _ in
@@ -542,7 +551,6 @@ struct StoryCreationViewModelTests {
 
         #expect(viewModel.flow.step == .reviewingScript)
         #expect(viewModel.flow.script == script)
-        #expect(!viewModel.showsDraftFailure)
     }
 
     @Test func 취소_확인_중_생성이_끝나도_취소_안내_기준은_바뀌지_않는다() async {
@@ -573,7 +581,7 @@ struct StoryCreationViewModelTests {
         #expect(viewModel.flow.step == .reviewingScript)
     }
 
-    @Test func 취소_확인_중_생성에_실패하면_계속_작성을_누른_뒤에_알림을_띄운다() async {
+    @Test func 취소_확인_중_생성에_실패하면_계속_작성을_누른_뒤에_실패_화면을_보여_준다() async {
         let gate = DraftGate()
         let viewModel = makeViewModel { _, _ in
             await gate.signalStartAndWait()
@@ -592,12 +600,15 @@ struct StoryCreationViewModelTests {
         await task.value
 
         #expect(viewModel.flow.isConfirmingCancel)
-        #expect(viewModel.flow.step == .writingWorry)
-        #expect(!viewModel.showsDraftFailure)
+        #expect(viewModel.flow.step == .failed)
 
         viewModel.continueWriting()
         #expect(!viewModel.flow.isConfirmingCancel)
-        #expect(viewModel.showsDraftFailure)
+        #expect(viewModel.flow.step == .failed)
+
+        viewModel.retryAfterFailure()
+        #expect(viewModel.flow.step == .writingWorry)
+        #expect(viewModel.worry == WorrySuggestion.toothbrushing.worry)
     }
 }
 
