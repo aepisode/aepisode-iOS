@@ -161,7 +161,6 @@ struct ChildRegistrationView: View {
                 name: "아름이",
                 birthYear: 2021,
                 presentedPicker: .birthYear,
-                currentYear: 2026,
             ),
             onStart: {},
         )
