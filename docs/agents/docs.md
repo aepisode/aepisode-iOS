@@ -86,7 +86,8 @@
 
 PR을 리뷰할 때는 `docs/specs/`, `docs/guides/`, `docs/research/`의 문서가 모두 이 목록에 있는지, "언제 읽는가"가 위 기준에 맞는지 확인하세요.
 
-명세·가이드·조사 문서가 생기면 아래 표에 추가합니다. 아직 없습니다.
+명세·가이드·조사 문서가 생기면 아래 표에 추가합니다.
 
 | 문서 | 언제 읽는가 |
 | --- | --- |
+| `docs/specs/story-playback.md` | 동화 재생 화면(`aepisode/Presentation/Story`의 `StoryPlayer*`, `AVNarrationPlayer`)이나 재생 정보(`StoryPlayback`)를 고치거나, 첫 선택 저장·재생 API 연동처럼 재생 화면에 붙는 기능을 만들 때 |
