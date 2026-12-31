@@ -51,18 +51,22 @@ struct ConversationGuideViewModelTests {
         #expect(viewModel.sections.first?.rows.first?.caption == "칫솔   20:10")
     }
 
-    @Test func 감상_기록은_한국_시간이_아니라_받은_달력의_시간대로_나눈다() throws {
-        // 한국 시간으로는 어제 23:59이다.
+    @Test func 감상_기록은_기기_시간대와_관계없이_한국_시간으로_나눈다() throws {
+        // UTC로는 둘 다 12월 27일이다.
         let guide = try guide(id: "1", viewedAt: "2026-12-27T14:59:00Z")
         let now = try date("2026-12-27T15:00:00Z")
-        let utc = try Calendar.gregorian(in: #require(TimeZone(identifier: "UTC")))
 
-        let list = ConversationGuideListViewModel(guides: [guide], unviewedStory: nil, now: now, calendar: utc)
-        let detail = ConversationGuideDetailViewModel(guide: guide, now: now, calendar: utc)
+        let list = ConversationGuideListViewModel(
+            guides: [guide],
+            unviewedStory: nil,
+            now: now,
+            calendar: ConversationGuide.dayCalendar,
+        )
+        let detail = ConversationGuideDetailViewModel(guide: guide, now: now)
 
-        #expect(list.sections.map(\.id) == [.today])
-        #expect(list.sections.first?.rows.first?.caption == "칫솔   14:59")
-        #expect(detail.choiceLine == "오늘 14:59   첫 선택  “그냥 잘래요”")
+        #expect(list.sections.map(\.id) == [.yesterday])
+        #expect(list.sections.first?.rows.first?.caption == "칫솔   23:59")
+        #expect(detail.choiceLine == "어제 23:59   첫 선택  “그냥 잘래요”")
     }
 
     @Test func 목록은_첫_질문만_상세는_이어서_묻는_질문까지_보여_준다() throws {
