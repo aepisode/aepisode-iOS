@@ -21,6 +21,11 @@ nonisolated enum StoryChoice: Hashable, Sendable {
     }
 }
 
+nonisolated enum StoryChoiceID: String, Hashable, Sendable {
+    case a = "A"
+    case b = "B"
+}
+
 nonisolated enum StoryClip: Hashable, Sendable {
     case opening
     case ending(StoryChoice)
@@ -47,6 +52,8 @@ nonisolated struct StoryPlayback: Hashable, Sendable {
     }
 
     nonisolated struct Branch: Hashable, Sendable {
+        let choiceID: StoryChoiceID
+        let choiceImageURL: URL
         let choiceTitle: String
         let scenes: [Scene]
         let firstEndingCaption: String

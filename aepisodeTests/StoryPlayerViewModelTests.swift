@@ -443,12 +443,16 @@ private extension StoryPlayback {
         openingScenes: [.sample("c1"), .sample("c2")],
         question: "어떻게 할까요?",
         desirableBranch: Branch(
+            choiceID: .b,
+            choiceImageURL: URL(filePath: "/brush"),
             choiceTitle: "이를 닦아요",
             scenes: [.sample("a1"), .sample("a2")],
             firstEndingCaption: "먼저 본 결말",
             secondEndingCaption: "나중에 본 결말",
         ),
         undesirableBranch: Branch(
+            choiceID: .a,
+            choiceImageURL: URL(filePath: "/moon"),
             choiceTitle: "그냥 자요",
             scenes: [.sample("b1"), .sample("b2")],
             firstEndingCaption: "먼저 본 결말",
