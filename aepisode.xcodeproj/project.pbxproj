@@ -26,6 +26,7 @@
 		C26EDA000000002117420EF218 /* aepisodeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = aepisodeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C26EDA00000000B117420EF2 /* Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
 		C26EDA00000000B217420EF2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		C26EDA00000000B317420EF2 /* aepisode.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = aepisode.entitlements; sourceTree = "<group>"; };
 		C26EDA0000000817420EF218 /* aepisode.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = aepisode.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -66,6 +67,7 @@
 		C26EDA00000000B017420EF2 /* config */ = {
 			isa = PBXGroup;
 			children = (
+				C26EDA00000000B317420EF2 /* aepisode.entitlements */,
 				C26EDA00000000B217420EF2 /* Info.plist */,
 				C26EDA00000000B117420EF2 /* Shared.xcconfig */,
 			);
@@ -397,6 +399,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "$(DEBUG_ENTITLEMENTS_$(ENABLE_SIGN_IN_WITH_APPLE))";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
@@ -430,6 +433,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = config/aepisode.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;

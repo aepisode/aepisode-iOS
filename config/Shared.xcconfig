@@ -4,6 +4,10 @@
 // 번들 ID가 겹치는 문제는 서명이 필요한 실기기에서만 생긴다. 시뮬레이터는 팀원 모두 같은 번들 ID를 쓴다.
 DEVICE_BUNDLE_ID_SUFFIX[sdk=iphoneos*] = $(BUNDLE_ID_SUFFIX)
 
+// 무료 계정은 Sign in with Apple 권한으로 서명할 수 없어서, Debug는 Local.xcconfig에서 YES로 켠 사람만 권한을 넣는다.
+// Release는 이 값과 상관없이 앱 타깃 설정에서 항상 넣는다.
+DEBUG_ENTITLEMENTS_YES = config/aepisode.entitlements
+
 // 공개 저장소에 서버 주소를 올리지 않으려고 실제 값은 Local.xcconfig에만 적는다.
 // 값이 없어도 빌드되고, 서버에 요청할 때 AppError.serverNotConfigured가 난다.
 API_BASE_URL = $(API_BASE_URL_$(CONFIGURATION))
