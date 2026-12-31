@@ -69,5 +69,5 @@ struct WorryInputView: View {
 }
 
 #Preview {
-    WorryInputView(viewModel: StoryCreationViewModel(), onCancel: {})
+    WorryInputView(viewModel: PreviewViewModelFactory().makeStoryCreationViewModel(), onCancel: {})
 }

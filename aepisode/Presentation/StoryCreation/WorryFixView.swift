@@ -55,7 +55,7 @@ struct WorryFixView: View {
 }
 
 #Preview {
-    let viewModel = StoryCreationViewModel()
+    let viewModel = PreviewViewModelFactory().makeStoryCreationViewModel()
     viewModel.worry = "양치"
     return WorryFixView(viewModel: viewModel)
 }

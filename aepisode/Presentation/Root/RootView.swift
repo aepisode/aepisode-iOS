@@ -81,7 +81,7 @@ struct RootView: View {
                 returnToStoryList(from: story)
             }
         case .storyCreation:
-            StoryCreationView()
+            StoryCreationView(viewModel: viewModelFactory.makeStoryCreationViewModel())
         case .myPage:
             MyPageView()
         case .accountInfo:

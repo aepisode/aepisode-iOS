@@ -48,5 +48,5 @@ struct ScriptEditView: View {
 }
 
 #Preview {
-    ScriptEditView(script: WorrySuggestion.toothbrushing.sampleScript, onCancel: {}, onSave: { _, _ in })
+    ScriptEditView(script: .preview, onCancel: {}, onSave: { _, _ in })
 }

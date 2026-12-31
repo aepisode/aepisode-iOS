@@ -10,11 +10,17 @@ import Observation
 @Observable
 final class StoryCreationViewModel {
     let suggestions = WorrySuggestion.samples
+    var showsDraftFailure = false
 
     private(set) var flow = StoryCreationFlow()
+    private let scriptRepository: any StoryScriptRepository
     private var appliedSuggestion: WorrySuggestion?
     private var hasSwitchedSuggestion = false
     private var hasShownSampleFailure = false
+
+    init(scriptRepository: any StoryScriptRepository) {
+        self.scriptRepository = scriptRepository
+    }
 
     var worry: String {
         get {
@@ -74,10 +80,25 @@ final class StoryCreationViewModel {
         flow.returnToWorry()
     }
 
-    // TODO(#48): 지금은 버튼을 눌러 샘플 대본으로 넘어간다. 대본 생성을 붙이면 생성이 끝났을 때 넘긴다.
-    func showDraftedScript() {
-        let sample = appliedSuggestion ?? .toothbrushing
-        flow.finishDrafting(flow.hasUsedFreeRewrite ? sample.sampleRewrittenScript : sample.sampleScript)
+    func draftScript() async {
+        guard flow.step == .draftingScript else {
+            return
+        }
+        showsDraftFailure = false
+        let worry = flow.worry
+        do {
+            let script = try await scriptRepository.generateScript(worry: worry)
+            try Task.checkCancellation()
+            flow.finishDrafting(script)
+        } catch is CancellationError {
+            return
+        } catch {
+            guard !Task.isCancelled, flow.step == .draftingScript else {
+                return
+            }
+            flow.failDrafting()
+            showsDraftFailure = true
+        }
     }
 
     func rewriteScript() {

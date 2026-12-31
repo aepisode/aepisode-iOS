@@ -9,7 +9,6 @@ import SwiftUI
 
 struct ScriptDraftingView: View {
     let onCancel: () -> Void
-    let onShowScript: () -> Void
 
     var body: some View {
         StoryCreationLayout(
@@ -18,6 +17,8 @@ struct ScriptDraftingView: View {
             contentTopPadding: 140,
         ) {
             StoryCreationBadge(title: "대본 작성 중")
+                .padding(.bottom, 16)
+            ProgressView()
                 .padding(.bottom, 22)
             StoryCreationCard(
                 title: "아직 별을 쓰지 않았어요",
@@ -25,16 +26,12 @@ struct ScriptDraftingView: View {
                 minHeight: 112,
             )
         } actions: {
-            VStack(spacing: 14) {
-                Button("작성 취소", action: onCancel)
-                    .buttonStyle(.storyCreationSecondary)
-                Button("대본 확인하기", action: onShowScript)
-                    .buttonStyle(.storyCreationPrimary)
-            }
+            Button("작성 취소", action: onCancel)
+                .buttonStyle(.storyCreationSecondary)
         }
     }
 }
 
 #Preview {
-    ScriptDraftingView(onCancel: {}, onShowScript: {})
+    ScriptDraftingView(onCancel: {})
 }
