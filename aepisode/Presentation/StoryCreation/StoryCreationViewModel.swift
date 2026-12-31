@@ -10,7 +10,6 @@ import Observation
 @Observable
 final class StoryCreationViewModel {
     let suggestions = WorrySuggestion.samples
-    var showsDraftFailure = false
     private(set) var cancelPromptHasScript = false
 
     private(set) var flow = StoryCreationFlow()
@@ -18,7 +17,6 @@ final class StoryCreationViewModel {
     private var appliedSuggestion: WorrySuggestion?
     private var hasSwitchedSuggestion = false
     private var hasShownSampleFailure = false
-    private var hasPendingDraftFailure = false
 
     init(scriptRepository: any StoryScriptRepository) {
         self.scriptRepository = scriptRepository
@@ -86,8 +84,6 @@ final class StoryCreationViewModel {
         guard flow.step == .draftingScript else {
             return
         }
-        showsDraftFailure = false
-        hasPendingDraftFailure = false
         let worry = flow.worry
         let isRewrite = flow.isDraftingRewrite
         do {
@@ -99,11 +95,6 @@ final class StoryCreationViewModel {
                 return
             }
             flow.failDrafting()
-            if flow.isConfirmingCancel {
-                hasPendingDraftFailure = true
-            } else {
-                showsDraftFailure = true
-            }
         }
     }
 
@@ -164,9 +155,5 @@ final class StoryCreationViewModel {
     func continueWriting() {
         flow.continueWriting()
         cancelPromptHasScript = false
-        if hasPendingDraftFailure {
-            hasPendingDraftFailure = false
-            showsDraftFailure = true
-        }
     }
 }

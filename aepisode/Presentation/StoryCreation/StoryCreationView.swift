@@ -37,11 +37,6 @@ struct StoryCreationView: View {
                 }
                 await viewModel.draftScript()
             }
-            .alert("대본을 만들지 못했어요", isPresented: $viewModel.showsDraftFailure) {
-                Button("확인", role: .cancel) {}
-            } message: {
-                Text("잠시 후 다시 시도해 주세요.")
-            }
     }
 
     private var showsBackButton: Bool {
