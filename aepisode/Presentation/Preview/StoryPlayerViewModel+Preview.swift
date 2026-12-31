@@ -14,6 +14,7 @@ extension StoryPlayerViewModel {
         return StoryPlayerViewModel(
             story: story,
             playbackRepository: PreviewStoryPlaybackRepository(),
+            viewingRepository: PreviewStoryViewingRepository(),
             narrationPlayer: PreviewNarrationPlayer(),
             flow: flow,
         )
@@ -45,6 +46,14 @@ private struct PreviewStoryPlaybackRepository: StoryPlaybackRepository {
         }
         return playback
     }
+}
+
+private struct PreviewStoryViewingRepository: StoryViewingRepository {
+    func saveFirstChoice(storyID: String, choiceID: StoryChoiceID) async throws -> String {
+        return UUID().uuidString
+    }
+
+    func saveCompletion(viewingID: String) async throws {}
 }
 
 private final class PreviewNarrationPlayer: NarrationPlayer {

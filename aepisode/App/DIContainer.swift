@@ -12,6 +12,7 @@ final class DIContainer: ViewModelFactory {
     private let apiClient: APIClient
     private let storyRepository: any StoryRepository
     private let storyPlaybackRepository: any StoryPlaybackRepository
+    private let storyViewingRepository: any StoryViewingRepository
     private let narrationAudioSession = NarrationAudioSession()
 
     init(
@@ -19,11 +20,13 @@ final class DIContainer: ViewModelFactory {
         apiClient: APIClient = APIClient(baseURL: APIConfiguration.baseURL()),
         storyRepository: any StoryRepository = SampleStoryRepository(),
         storyPlaybackRepository: any StoryPlaybackRepository = SampleStoryPlaybackRepository(),
+        storyViewingRepository: any StoryViewingRepository = SampleStoryViewingRepository(),
     ) {
         self.database = database
         self.apiClient = apiClient
         self.storyRepository = storyRepository
         self.storyPlaybackRepository = storyPlaybackRepository
+        self.storyViewingRepository = storyViewingRepository
     }
 
     func makeMainViewModel() -> MainViewModel {
@@ -50,6 +53,7 @@ final class DIContainer: ViewModelFactory {
         return StoryPlayerViewModel(
             story: story,
             playbackRepository: storyPlaybackRepository,
+            viewingRepository: storyViewingRepository,
             narrationPlayer: AVNarrationPlayer(audioSession: narrationAudioSession),
         )
     }

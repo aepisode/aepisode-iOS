@@ -348,6 +348,7 @@ struct StoryPlayerViewModelTests {
                 await Task { for await _ in gate {} }.value
                 return try succeeds ? .sample : { throw FakeError() }()
             },
+            viewingRepository: FakeStoryViewingRepository(),
             narrationPlayer: player,
         )
         viewModel?.start()
@@ -392,26 +393,255 @@ struct StoryPlayerViewModelTests {
         #expect(player.playedNames == ["c1", "c1"])
     }
 
-    private func makeViewModel(results: [Result<StoryPlayback, FakeError>]) -> StoryPlayerViewModel {
+    @Test(arguments: [StoryChoice.desirable, .undesirable])
+    func 선택한_즉시_그_동화와_실제_선택지_ID를_한_번만_저장한다(choice: StoryChoice) async {
+        let viewing = FakeStoryViewingRepository()
+        let viewModel = await viewModelAtChoice(viewing: viewing)
+        #expect(viewing.firstChoices.isEmpty)
+
+        viewModel.choose(choice)
+        viewModel.choose(choice.other)
+        await wait { viewing.firstChoices.count == 1 }
+        #expect(player.isPlaying)
+        #expect(viewing.firstChoices == [.init(storyID: story.id, choiceID: choice == .desirable ? .b : .a)])
+
+        viewModel.pause()
+        viewModel.resume()
+        viewModel.openCloseDialog()
+        viewModel.continueWatching()
+        await player.send(.finished)
+        await player.send(.finished)
+
+        viewModel.watchOtherEnding()
+        await player.send(.finished)
+        await player.send(.finished)
+        await wait { viewing.completions.count == 1 }
+
+        #expect(viewing.firstChoices == [.init(storyID: story.id, choiceID: choice == .desirable ? .b : .a)])
+        #expect(viewing.completions == ["viewing-0"])
+        #expect(viewModel.flow.firstChoice == choice)
+        #expect(viewModel.flow.step == .endingFinished(choice.other))
+    }
+
+    @Test func 바람직한_결말을_먼저_끝내면_버튼을_누르기_전에_완독을_저장한다() async {
+        let viewing = FakeStoryViewingRepository()
+        let viewModel = await viewModelAtChoice(viewing: viewing)
+
+        viewModel.choose(.desirable)
+        await player.send(.finished)
+        await player.send(.finished)
+        await wait { viewing.completions.count == 1 }
+
+        #expect(viewModel.flow.step == .endingFinished(.desirable))
+        #expect(viewing.completions == ["viewing-0"])
+    }
+
+    @Test func 마지막_음성이_끝나는_순간_일시정지하고_나가도_완독을_저장한다() async {
+        let viewing = FakeStoryViewingRepository()
+        let viewModel = await viewModelAtChoice(viewing: viewing)
+        viewModel.choose(.desirable)
+        await player.send(.finished)
+
+        viewModel.openCloseDialog()
+        await player.send(.finished)
+        #expect(viewModel.flow.step == .playing(.ending(.desirable)))
+        viewModel.leave()
+        await wait { !viewing.completions.isEmpty }
+
+        #expect(viewing.completions == ["viewing-0"])
+    }
+
+    @Test(arguments: [(StoryChoice.desirable, 1), (.undesirable, 2)], [false, true])
+    func 바람직한_결말을_끝까지_보지_않은_감상에는_완독을_남기지_않는다(
+        unfinished: (choice: StoryChoice, finishedScenes: Int),
+        leavesScreen: Bool,
+    ) async {
+        let viewing = FakeStoryViewingRepository()
+        let viewModel = makeViewModel(results: [.success(.sample), .success(.sample)], viewing: viewing)
+        viewModel.start()
+        await wait { viewModel.isNarrating }
+        await player.send(.finished)
+        await player.send(.finished)
+        viewModel.choose(unfinished.choice)
+        for _ in 0 ..< unfinished.finishedScenes {
+            await player.send(.finished)
+        }
+
+        if leavesScreen {
+            viewModel.leave()
+            viewModel.start()
+            await wait { viewModel.isNarrating }
+        } else {
+            viewModel.restart()
+        }
+        await player.send(.finished)
+        await player.send(.finished)
+        viewModel.choose(.desirable)
+        await player.send(.finished)
+        await player.send(.finished)
+        // 앞 감상에서 완독을 잘못 저장했다면 이 완독보다 먼저 기록된다.
+        await wait { !viewing.completions.isEmpty }
+
+        #expect(viewing.completions == ["viewing-1"])
+        #expect(viewing.firstChoices == [
+            .init(storyID: story.id, choiceID: unfinished.choice == .desirable ? .b : .a),
+            .init(storyID: story.id, choiceID: .b),
+        ])
+    }
+
+    @Test func 처음부터_보고_다시_고르면_두_기록의_저장_결과가_섞이지_않는다() async {
+        let viewing = FakeStoryViewingRepository(suspendFirstChoices: true)
+        defer { viewing.releaseFirstChoices() }
+        let viewModel = await viewModelAtChoice(viewing: viewing)
+        viewModel.choose(.undesirable)
+        await player.send(.finished)
+        await player.send(.finished)
+        viewModel.watchOtherEnding()
+        await player.send(.finished)
+        await player.send(.finished)
+        await wait { viewing.suspendedFirstChoices.count == 1 }
+
+        viewModel.restart()
+        await player.send(.finished)
+        await player.send(.finished)
+        viewModel.choose(.desirable)
+        await player.send(.finished)
+        await player.send(.finished)
+        await wait { viewing.suspendedFirstChoices.count == 2 }
+        #expect(viewing.completions.isEmpty)
+
+        viewing.resolveFirstChoice(at: 1, with: .success("new-viewing"))
+        await wait { viewing.completions.count == 1 }
+        viewing.resolveFirstChoice(at: 0, with: .success("old-viewing"))
+        await wait { viewing.completions.count == 2 }
+
+        #expect(viewing.firstChoices == [
+            .init(storyID: story.id, choiceID: .a),
+            .init(storyID: story.id, choiceID: .b),
+        ])
+        #expect(viewing.completions == ["new-viewing", "old-viewing"])
+        #expect(viewModel.flow.firstChoice == .desirable)
+        #expect(viewModel.flow.step == .endingFinished(.desirable))
+    }
+
+    @Test func 추천_동화는_바람직한_결말을_마쳐도_저장소를_부르지_않는다() async {
+        var recommended = story
+        recommended.isRecommended = true
+        let viewing = FakeStoryViewingRepository()
+        let viewModel = await viewModelAtChoice(viewing: viewing, story: recommended)
+
+        viewModel.choose(.desirable)
+        await player.send(.finished)
+        await player.send(.finished)
+        viewModel.watchOtherEnding()
+        await player.send(.finished)
+        await player.send(.finished)
+        viewModel.finishStory()
+        viewModel.leave()
+
+        #expect(viewing.firstChoices.isEmpty)
+        #expect(viewing.completions.isEmpty)
+    }
+
+    @Test func 첫_선택_저장이_실패해도_결말을_보며_완독을_보내지_않는다() async {
+        let viewing = FakeStoryViewingRepository(suspendFirstChoices: true)
+        defer { viewing.releaseFirstChoices() }
+        let viewModel = await viewModelAtChoice(viewing: viewing)
+        viewModel.choose(.desirable)
+        await wait { viewing.suspendedFirstChoices.count == 1 }
+        viewing.resolveFirstChoice(at: 0, with: .failure(FakeError()))
+
+        await player.send(.finished)
+        #expect(viewModel.isNarrating)
+        await player.send(.finished)
+        viewModel.watchOtherEnding()
+        await player.send(.finished)
+        await player.send(.finished)
+
+        #expect(!viewModel.hasFailed)
+        #expect(!viewModel.isShowingCloseDialog)
+        #expect(viewModel.flow.step == .endingFinished(.undesirable))
+        #expect(viewing.firstChoices.count == 1)
+        #expect(viewing.completions.isEmpty)
+    }
+
+    @Test func 완독_저장이_실패해도_다른_결말을_이어서_본다() async {
+        let viewing = FakeStoryViewingRepository(failsCompletion: true)
+        let viewModel = await viewModelAtChoice(viewing: viewing)
+        viewModel.choose(.desirable)
+        await player.send(.finished)
+        await player.send(.finished)
+        await wait { viewing.completions.count == 1 }
+
+        viewModel.watchOtherEnding()
+        #expect(player.isPlaying)
+        await player.send(.finished)
+        await player.send(.finished)
+
+        #expect(!viewModel.hasFailed)
+        #expect(!viewModel.isShowingCloseDialog)
+        #expect(viewModel.flow.step == .endingFinished(.undesirable))
+        #expect(viewing.firstChoices.count == 1)
+        #expect(viewing.completions == ["viewing-0"])
+    }
+
+    @Test(arguments: [false, true])
+    func 첫_선택_저장_중_화면을_나가도_시작한_저장은_끝까지_진행한다(endingFinished: Bool) async {
+        let viewing = FakeStoryViewingRepository(suspendFirstChoices: true)
+        defer { viewing.releaseFirstChoices() }
+        let viewModel = await viewModelAtChoice(viewing: viewing)
+        viewModel.choose(.desirable)
+        await wait { viewing.suspendedFirstChoices.count == 1 }
+        if endingFinished {
+            await player.send(.finished)
+            await player.send(.finished)
+        }
+        #expect(viewing.completions.isEmpty)
+
+        viewModel.leave()
+        viewing.resolveFirstChoice(at: 0, with: .success("left-viewing"))
+        await wait { viewing.savedFirstChoices.count == 1 }
+        if endingFinished {
+            await wait { viewing.completions.count == 1 }
+            #expect(viewing.completions == ["left-viewing"])
+        }
+
+        #expect(viewing.savedFirstChoices == ["left-viewing"])
+        #expect(viewModel.flow.step == .playing(.opening))
+        #expect(!player.isPlaying)
+    }
+
+    private func makeViewModel(
+        results: [Result<StoryPlayback, FakeError>],
+        viewing: FakeStoryViewingRepository? = nil,
+        story: Story? = nil,
+    ) -> StoryPlayerViewModel {
         var remaining = results
         return StoryPlayerViewModel(
-            story: story,
+            story: story ?? self.story,
             playbackRepository: FakeStoryPlaybackRepository { @MainActor in
                 return try remaining.removeFirst().get()
             },
+            viewingRepository: viewing ?? FakeStoryViewingRepository(),
             narrationPlayer: player,
         )
     }
 
-    private func startedViewModel() async -> StoryPlayerViewModel {
-        let viewModel = makeViewModel(results: [.success(.sample)])
+    private func startedViewModel(
+        viewing: FakeStoryViewingRepository? = nil,
+        story: Story? = nil,
+    ) async -> StoryPlayerViewModel {
+        let viewModel = makeViewModel(results: [.success(.sample)], viewing: viewing, story: story)
         viewModel.start()
         await wait { viewModel.isNarrating }
         return viewModel
     }
 
-    private func viewModelAtChoice() async -> StoryPlayerViewModel {
-        let viewModel = await startedViewModel()
+    private func viewModelAtChoice(
+        viewing: FakeStoryViewingRepository? = nil,
+        story: Story? = nil,
+    ) async -> StoryPlayerViewModel {
+        let viewModel = await startedViewModel(viewing: viewing, story: story)
         await player.send(.finished)
         await player.send(.finished)
         return viewModel
@@ -420,6 +650,59 @@ struct StoryPlayerViewModelTests {
     private func wait(until condition: () -> Bool) async {
         while !condition(), !Task.isCancelled {
             await Task.yield()
+        }
+    }
+}
+
+@MainActor
+private final class FakeStoryViewingRepository: StoryViewingRepository {
+    struct FirstChoice: Equatable {
+        let storyID: String
+        let choiceID: StoryChoiceID
+    }
+
+    private(set) var firstChoices: [FirstChoice] = []
+    private(set) var savedFirstChoices: [String] = []
+    private(set) var completions: [String] = []
+    private(set) var suspendedFirstChoices: [Int: CheckedContinuation<String, any Error>] = [:]
+    private let suspendFirstChoices: Bool
+    private let failsCompletion: Bool
+
+    init(suspendFirstChoices: Bool = false, failsCompletion: Bool = false) {
+        self.suspendFirstChoices = suspendFirstChoices
+        self.failsCompletion = failsCompletion
+    }
+
+    @MainActor func saveFirstChoice(storyID: String, choiceID: StoryChoiceID) async throws -> String {
+        let index = firstChoices.count
+        firstChoices.append(.init(storyID: storyID, choiceID: choiceID))
+        let viewingID: String = if suspendFirstChoices {
+            try await withCheckedThrowingContinuation { suspendedFirstChoices[index] = $0 }
+        } else {
+            "viewing-\(index)"
+        }
+        try Task.checkCancellation()
+        savedFirstChoices.append(viewingID)
+        return viewingID
+    }
+
+    @MainActor func saveCompletion(viewingID: String) async throws {
+        try Task.checkCancellation()
+        completions.append(viewingID)
+        if failsCompletion {
+            throw FakeError()
+        }
+    }
+
+    func resolveFirstChoice(at index: Int, with result: Result<String, any Error>) {
+        suspendedFirstChoices.removeValue(forKey: index)?.resume(with: result)
+    }
+
+    func releaseFirstChoices() {
+        let continuations = suspendedFirstChoices.values
+        suspendedFirstChoices.removeAll()
+        for continuation in continuations {
+            continuation.resume(throwing: FakeError())
         }
     }
 }

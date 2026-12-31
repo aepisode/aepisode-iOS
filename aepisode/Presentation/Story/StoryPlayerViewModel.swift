@@ -31,10 +31,12 @@ final class StoryPlayerViewModel {
     private var narrationID: UUID?
     private let playbackRepository: any StoryPlaybackRepository
     private let narrationPlayer: any NarrationPlayer
+    @ObservationIgnored private var viewing: StoryViewing?
 
     init(
         story: Story,
         playbackRepository: any StoryPlaybackRepository,
+        viewingRepository: any StoryViewingRepository,
         narrationPlayer: any NarrationPlayer,
         flow: StoryPlayerFlow = StoryPlayerFlow(),
     ) {
@@ -42,6 +44,7 @@ final class StoryPlayerViewModel {
         self.playbackRepository = playbackRepository
         self.narrationPlayer = narrationPlayer
         self.flow = flow
+        viewing = story.isRecommended ? nil : StoryViewing(storyID: story.id, repository: viewingRepository)
     }
 
     var isNarrating: Bool {
@@ -107,6 +110,7 @@ final class StoryPlayerViewModel {
         hasFailed = false
         isShowingCloseDialog = false
         flow.restart()
+        viewing?.reset()
     }
 
     /// 불러오지 못했으면 다시 불러오고, 재생하다 실패했으면 그 장면의 처음부터 재생한다.
@@ -173,14 +177,16 @@ final class StoryPlayerViewModel {
     func restart() {
         isShowingCloseDialog = false
         flow.restart()
+        viewing?.reset()
         playClip()
     }
 
     func choose(_ choice: StoryChoice) {
-        guard flow.step == .choosing else {
+        guard flow.step == .choosing, let playback else {
             return
         }
         flow.choose(choice)
+        viewing?.saveFirstChoice(playback.branch(for: choice).choiceID)
         playClip()
     }
 
@@ -266,6 +272,10 @@ final class StoryPlayerViewModel {
             self.position = position
         case .finished:
             sceneStatus = .finished
+            // 끝나는 순간 일시정지하고 나가면 다음 단계로 넘어가지 않으므로, 넘어가기 전에 완독을 저장한다.
+            if flow.step == .playing(.ending(.desirable)), sceneIndex == clipScenes.count - 1 {
+                viewing?.saveCompletion()
+            }
             // 일시정지를 누른 순간 음성이 끝날 수 있다. 그때는 이어서 볼 때 다음 장면으로 넘어간다.
             if !flow.isPaused {
                 advanceScene()
