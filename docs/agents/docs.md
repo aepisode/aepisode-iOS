@@ -86,7 +86,8 @@
 
 PR을 리뷰할 때는 `docs/specs/`, `docs/guides/`, `docs/research/`의 문서가 모두 이 목록에 있는지, "언제 읽는가"가 위 기준에 맞는지 확인하세요.
 
-명세·가이드·조사 문서가 생기면 아래 표에 추가합니다. 아직 없습니다.
+명세·가이드·조사 문서가 생기면 아래 표에 추가합니다.
 
 | 문서 | 언제 읽는가 |
 | --- | --- |
+| [`docs/specs/story-creation.md`](../specs/story-creation.md) | 동화 생성의 고민 입력 검사(`WorryIssue`)나 입력 오류·작성 취소 화면(`aepisode/Presentation/StoryCreation`)을 고칠 때, 고민 입력 기준을 서버와 맞출 때 |
