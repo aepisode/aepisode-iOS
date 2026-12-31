@@ -11,12 +11,14 @@ import Observation
 final class StoryCreationViewModel {
     let suggestions = WorrySuggestion.samples
     var showsDraftFailure = false
+    private(set) var cancelPromptHasScript = false
 
     private(set) var flow = StoryCreationFlow()
     private let scriptRepository: any StoryScriptRepository
     private var appliedSuggestion: WorrySuggestion?
     private var hasSwitchedSuggestion = false
     private var hasShownSampleFailure = false
+    private var hasPendingDraftFailure = false
 
     init(scriptRepository: any StoryScriptRepository) {
         self.scriptRepository = scriptRepository
@@ -85,19 +87,23 @@ final class StoryCreationViewModel {
             return
         }
         showsDraftFailure = false
+        hasPendingDraftFailure = false
         let worry = flow.worry
+        let isRewrite = flow.isDraftingRewrite
         do {
-            let script = try await scriptRepository.generateScript(worry: worry)
+            let script = try await scriptRepository.generateScript(worry: worry, isRewrite: isRewrite)
             try Task.checkCancellation()
             flow.finishDrafting(script)
-        } catch is CancellationError {
-            return
         } catch {
             guard !Task.isCancelled, flow.step == .draftingScript else {
                 return
             }
             flow.failDrafting()
-            showsDraftFailure = true
+            if flow.isConfirmingCancel {
+                hasPendingDraftFailure = true
+            } else {
+                showsDraftFailure = true
+            }
         }
     }
 
@@ -145,10 +151,22 @@ final class StoryCreationViewModel {
     }
 
     func requestCancel() {
+        guard flow.canCancel else {
+            return
+        }
+        // 취소 확인 화면을 연 뒤 생성이 끝나도 안내 문구가 도중에 바뀌지 않도록 열었을 때의 상태를 기억한다.
+        if !flow.isConfirmingCancel {
+            cancelPromptHasScript = flow.script != nil
+        }
         flow.requestCancel()
     }
 
     func continueWriting() {
         flow.continueWriting()
+        cancelPromptHasScript = false
+        if hasPendingDraftFailure {
+            hasPendingDraftFailure = false
+            showsDraftFailure = true
+        }
     }
 }

@@ -27,9 +27,12 @@ nonisolated struct StoryCreationFlow: Equatable, Sendable {
     private(set) var step: Step = .writingWorry
     private(set) var script: StoryScript?
     private(set) var hasUsedFreeRewrite = false
+    private(set) var isDraftingRewrite = false
     private(set) var isConfirmingCancel = false
     /// 지금 대본을 만들 때 쓴 고민. 앞뒤 공백은 빼고 비교한다.
     private var draftedWorry: String?
+    /// 새로 대본을 생성하는 동안에만 담아 두고, 성공할 때 기존 대본과 교체한다.
+    private var pendingDraftWorry: String?
 
     /// 별은 제작을 시작할 때 쓰므로, 그 전까지만 작성을 그만둘 수 있다.
     var canCancel: Bool {
@@ -55,9 +58,8 @@ nonisolated struct StoryCreationFlow: Equatable, Sendable {
             step = .reviewingScript
             return
         }
-        draftedWorry = trimmedWorry
-        script = nil
-        hasUsedFreeRewrite = false
+        pendingDraftWorry = trimmedWorry
+        isDraftingRewrite = false
         step = .draftingScript
     }
 
@@ -73,27 +75,34 @@ nonisolated struct StoryCreationFlow: Equatable, Sendable {
             return
         }
         self.script = script
+        if isDraftingRewrite {
+            hasUsedFreeRewrite = true
+        } else {
+            draftedWorry = pendingDraftWorry
+            hasUsedFreeRewrite = false
+        }
+        pendingDraftWorry = nil
+        isDraftingRewrite = false
         step = .reviewingScript
     }
 
-    /// 다시 쓰기에 실패하면 기존 대본과 무료 다시 쓰기 기회를 돌려준다.
+    /// 생성에 실패하면 기존 대본과 다시 쓰기 사용 여부를 그대로 유지한다.
     mutating func failDrafting() {
         guard step == .draftingScript else {
             return
         }
-        if script != nil {
-            hasUsedFreeRewrite = false
-            step = .reviewingScript
-        } else {
-            step = .writingWorry
-        }
+        let wasRewrite = isDraftingRewrite
+        pendingDraftWorry = nil
+        isDraftingRewrite = false
+        step = wasRewrite ? .reviewingScript : .writingWorry
     }
 
     mutating func rewriteScript() {
         guard step == .reviewingScript, !hasUsedFreeRewrite else {
             return
         }
-        hasUsedFreeRewrite = true
+        pendingDraftWorry = nil
+        isDraftingRewrite = true
         step = .draftingScript
     }
 

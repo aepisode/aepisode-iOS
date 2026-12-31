@@ -58,8 +58,8 @@ private nonisolated struct PreviewStoryRepository: StoryRepository {
 }
 
 private nonisolated struct PreviewStoryScriptRepository: StoryScriptRepository {
-    func generateScript(worry: String) async throws -> StoryScript {
-        return .preview
+    func generateScript(worry: String, isRewrite: Bool) async throws -> StoryScript {
+        return isRewrite ? .previewRewritten : .preview
     }
 }
 

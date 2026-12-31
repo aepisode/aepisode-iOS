@@ -24,15 +24,15 @@ nonisolated struct SampleStoryScriptRepository: StoryScriptRepository {
         self.failsGeneration = failsGeneration
     }
 
-    func generateScript(worry: String) async throws -> StoryScript {
+    func generateScript(worry: String, isRewrite: Bool) async throws -> StoryScript {
         try await Task.sleep(for: delay)
         guard !failsGeneration else {
             throw SampleError.failed
         }
         if worry.contains("잠") || worry.contains("놀고") {
-            return Self.bedtimeScript
+            return isRewrite ? Self.bedtimeRewrittenScript : Self.bedtimeScript
         }
-        return Self.toothbrushingScript
+        return isRewrite ? Self.toothbrushingRewrittenScript : Self.toothbrushingScript
     }
 
     private static let toothbrushingScript = StoryScript(
@@ -42,10 +42,24 @@ nonisolated struct SampleStoryScriptRepository: StoryScriptRepository {
         undesirableEnding: .init(choice: "그냥 잠들면", result: "이 사이에 낀 과자가 자꾸 신경 쓰여요."),
     )
 
+    private static let toothbrushingRewrittenScript = StoryScript(
+        title: "칫솔 요정의 초대",
+        body: "아름이가 이불에 쏙 들어가자 작은 칫솔 요정이 나타났어요. “함께 거품 구름을 만들어 볼까?”",
+        desirableEnding: .init(choice: "이를 닦으면", result: "입안이 개운해져요."),
+        undesirableEnding: .init(choice: "그냥 자면", result: "과자 조각이 자꾸 신경 쓰여요."),
+    )
+
     private static let bedtimeScript = StoryScript(
         title: "잠나라로 가는 별 기차",
         body: "잠들기 전 어떤 선택을 할까요?",
         desirableEnding: .init(choice: "장난감을 내려놓으면", result: "잠나라 기차를 타고 꿈속으로 떠나요."),
         undesirableEnding: .init(choice: "계속 놀면", result: "기차가 떠나고 뒤늦게 하품이 나와요."),
+    )
+
+    private static let bedtimeRewrittenScript = StoryScript(
+        title: "장난감들의 잘 자 인사",
+        body: "아름이의 장난감들이 하나둘 하품을 했어요. “우리도 이제 자러 갈까?”",
+        desirableEnding: .init(choice: "함께 누우면", result: "포근한 꿈을 꾸어요."),
+        undesirableEnding: .init(choice: "더 놀면", result: "졸린 눈이 자꾸 감겨요."),
     )
 }

@@ -55,7 +55,7 @@ struct StoryCreationView: View {
     private var content: some View {
         if viewModel.flow.isConfirmingCancel {
             CreationCancelView(
-                hasScript: viewModel.flow.script != nil,
+                hasScript: viewModel.cancelPromptHasScript,
                 onContinue: viewModel.continueWriting,
                 onLeave: { dismiss() },
             )

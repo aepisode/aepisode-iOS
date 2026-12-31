@@ -6,5 +6,5 @@
 //
 
 nonisolated protocol StoryScriptRepository: Sendable {
-    func generateScript(worry: String) async throws -> StoryScript
+    func generateScript(worry: String, isRewrite: Bool) async throws -> StoryScript
 }
