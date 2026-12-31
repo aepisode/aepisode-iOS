@@ -9,24 +9,29 @@ import SwiftUI
 
 struct StoryPlayerView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel: StoryPlayerViewModel
-    private let onStop: () -> Void
 
-    init(viewModel: StoryPlayerViewModel, onStop: @escaping () -> Void) {
+    init(viewModel: StoryPlayerViewModel) {
         _viewModel = State(initialValue: viewModel)
-        self.onStop = onStop
     }
 
     var body: some View {
         GeometryReader { proxy in
             ZStack {
-                stepContent(safeAreaInsets: proxy.safeAreaInsets)
-                    .accessibilityHidden(viewModel.flow.isPaused)
-                if viewModel.flow.isPaused {
-                    StoryPlayerPauseDialog(
-                        onResume: { viewModel.flow.resume() },
-                        onRestart: { viewModel.flow.restart() },
-                        onStop: onStop,
+                content(proxy: proxy)
+                    .accessibilityHidden(isShowingDialog)
+                if viewModel.hasFailed {
+                    StoryPlayerFailureDialog(
+                        title: viewModel.playback == nil ? "동화를 불러오지 못했어요" : "이야기가 잠시 끊겼어요",
+                        onRetry: { viewModel.retry() },
+                        onStop: { dismiss() },
+                    )
+                } else if viewModel.isShowingCloseDialog {
+                    StoryPlayerCloseDialog(
+                        onResume: { viewModel.continueWatching() },
+                        onRestart: { viewModel.restart() },
+                        onStop: { dismiss() },
                     )
                 }
             }
@@ -37,36 +42,88 @@ struct StoryPlayerView: View {
         // 기본 뒤로 가기 버튼을 숨기면 화면을 밀어서 뒤로 가는 동작도 함께 막힌다.
         .navigationBarBackButtonHidden()
         .landscapeOnly()
+        .onAppear { viewModel.start() }
+        .onDisappear {
+            viewModel.leave()
+            UIApplication.shared.isIdleTimerDisabled = false
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background {
+                viewModel.enterBackground()
+            }
+        }
+        .onChange(of: viewModel.playback) { _, playback in
+            if let playback {
+                StoryPlayerSceneView.prefetchImages(of: playback, storyID: viewModel.story.id)
+            }
+        }
+        // 화면을 누르지 않고 끝까지 보므로, 재생하는 동안 자동 잠금으로 화면이 꺼지지 않게 한다.
+        .onChange(of: viewModel.isNarrating) { _, isNarrating in
+            UIApplication.shared.isIdleTimerDisabled = isNarrating
+        }
+    }
+
+    private var isShowingDialog: Bool {
+        return viewModel.hasFailed || viewModel.isShowingCloseDialog
     }
 
     @ViewBuilder
-    private func stepContent(safeAreaInsets: EdgeInsets) -> some View {
+    private func content(proxy: GeometryProxy) -> some View {
+        if let playback = viewModel.playback {
+            stepContent(playback: playback, proxy: proxy)
+        } else {
+            ZStack {
+                if !viewModel.hasFailed {
+                    ProgressView()
+                        .accessibilityLabel("동화를 불러오고 있어요")
+                }
+                closeButton(top: 18, trailing: max(0, 37 - proxy.safeAreaInsets.trailing)) {
+                    dismiss()
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var sceneBackdrop: some View {
+        if let scene = viewModel.displayedScene {
+            StoryPlayerSceneView(scene: scene, storyID: viewModel.story.id)
+        }
+    }
+
+    @ViewBuilder
+    private func stepContent(playback: StoryPlayback, proxy: GeometryProxy) -> some View {
+        let safeAreaInsets = proxy.safeAreaInsets
         switch viewModel.flow.step {
-        case let .playing(clip):
-            playingContent(clip: clip, safeAreaInsets: safeAreaInsets)
+        case .playing:
+            playingContent(proxy: proxy)
         case .choosing:
             ZStack {
-                StoryPlayerVideoView(clip: .opening)
+                sceneBackdrop
                 StoryPlayerControls(
-                    caption: viewModel.playback.question,
+                    caption: playback.question,
                     captionStyle: .question,
                     safeAreaInsets: safeAreaInsets,
                 ) {
-                    choiceButtons
+                    choiceButtons(playback: playback)
                 }
-                closeButton(top: 12, trailing: max(0, 24 - safeAreaInsets.trailing))
+                closeButton(top: 12, trailing: max(0, 24 - safeAreaInsets.trailing)) {
+                    viewModel.openCloseDialog()
+                }
             }
         case let .endingFinished(choice):
             ZStack {
-                StoryPlayerVideoView(clip: .ending(choice))
+                sceneBackdrop
                 StoryPlayerControls(
-                    caption: viewModel.endingCaption(for: choice),
+                    caption: viewModel.endingCaption(for: choice) ?? "",
                     captionStyle: .ending,
                     safeAreaInsets: safeAreaInsets,
                 ) {
-                    endingButtons
+                    endingButtons(playback: playback)
                 }
-                closeButton(top: 12, trailing: max(0, 24 - safeAreaInsets.trailing))
+                closeButton(top: 12, trailing: max(0, 24 - safeAreaInsets.trailing)) {
+                    viewModel.openCloseDialog()
+                }
             }
         case .offeringAnotherStory:
             ZStack {
@@ -93,33 +150,35 @@ struct StoryPlayerView: View {
         }
     }
 
-    private func playingContent(clip: StoryClip, safeAreaInsets: EdgeInsets) -> some View {
+    private func playingContent(proxy: GeometryProxy) -> some View {
+        let safeAreaInsets = proxy.safeAreaInsets
         return ZStack {
-            // TODO(#48): 영상 재생이 연결되면 장면을 눌러 넘기는 대신 영상이 끝났을 때 finishClip을 호출한다.
-            Button {
-                viewModel.flow.finishClip()
-            } label: {
-                StoryPlayerVideoView(clip: clip)
-                    .contentShape(Rectangle())
+            sceneBackdrop
+            VStack(spacing: 12) {
+                if let subtitle = viewModel.subtitle {
+                    StoryPlayerSubtitle(text: subtitle, maxHeight: proxy.size.height * 0.3)
+                        .padding(.leading, max(0, 16 - safeAreaInsets.leading))
+                        .padding(.trailing, max(0, 16 - safeAreaInsets.trailing))
+                }
+                StoryPlayerPlaybackPanel(
+                    elapsed: viewModel.elapsed,
+                    duration: viewModel.clipDuration,
+                    safeAreaInsets: safeAreaInsets,
+                    isPaused: viewModel.flow.isPaused,
+                    onPause: { viewModel.pause() },
+                    onResume: { viewModel.resume() },
+                )
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("영상 끝으로 넘기기")
-            StoryPlayerPlaybackPanel(
-                elapsed: StoryPlayerSample.elapsed,
-                duration: StoryPlayerSample.duration,
-                safeAreaInsets: safeAreaInsets,
-                onPause: { viewModel.flow.pause() },
-            )
             .frame(maxHeight: .infinity, alignment: .bottom)
-            closeButton(top: 18, trailing: max(0, 37 - safeAreaInsets.trailing))
+            closeButton(top: 18, trailing: max(0, 37 - safeAreaInsets.trailing)) {
+                viewModel.openCloseDialog()
+            }
         }
     }
 
-    private func closeButton(top: CGFloat, trailing: CGFloat) -> some View {
+    private func closeButton(top: CGFloat, trailing: CGFloat, action: @escaping () -> Void) -> some View {
         let tapInset: CGFloat = 8
-        return Button {
-            dismiss()
-        } label: {
+        return Button(action: action) {
             Image(.iconPlayerClose)
                 .frame(width: 42, height: 42)
                 .background(.white, in: Circle())
@@ -135,51 +194,51 @@ struct StoryPlayerView: View {
     }
 
     @ViewBuilder
-    private var choiceButtons: some View {
-        // TODO(#48): 선택지 그림은 동화마다 다르므로 서버에서 받은 그림으로 바꾼다.
+    private func choiceButtons(playback: StoryPlayback) -> some View {
+        // TODO(#84): 선택지 그림은 동화마다 다르므로 서버에서 받은 그림으로 바꾼다.
         StoryPlayerChoiceButton(
-            title: viewModel.playback.desirableBranch.choiceTitle,
+            title: playback.desirableBranch.choiceTitle,
             icon: .iconPlayerToothbrush,
             background: .playerMint,
         ) {
-            viewModel.flow.choose(.desirable)
+            viewModel.choose(.desirable)
         }
         .frame(maxWidth: 330)
         StoryPlayerChoiceButton(
-            title: viewModel.playback.undesirableBranch.choiceTitle,
+            title: playback.undesirableBranch.choiceTitle,
             icon: .iconPlayerMoon,
             background: .playerLavender,
         ) {
-            viewModel.flow.choose(.undesirable)
+            viewModel.choose(.undesirable)
         }
         .frame(maxWidth: 330)
     }
 
     @ViewBuilder
-    private var endingButtons: some View {
+    private func endingButtons(playback: StoryPlayback) -> some View {
         switch viewModel.flow.endingFollowUp {
         case .canWatchOther:
             StoryPlayerChoiceButton(title: "궁금해요", icon: .iconPlayerMagnifier, background: .playerSky) {
-                viewModel.flow.watchOtherEnding()
+                viewModel.watchOtherEnding()
             }
             .frame(maxWidth: 330)
             StoryPlayerChoiceButton(title: "오늘은 여기까지!", icon: .iconPlayerBook, background: .playerCream) {
-                viewModel.flow.finishStory()
+                viewModel.finishStory()
             }
             .frame(maxWidth: 330)
         case .mustWatchOther:
             StoryPlayerChoiceButton(
-                title: viewModel.playback.desirableEndingInvitation,
+                title: playback.desirableEndingInvitation,
                 icon: .iconPlayerToothbrush,
                 background: .playerMint,
                 titleSize: 21,
             ) {
-                viewModel.flow.watchOtherEnding()
+                viewModel.watchOtherEnding()
             }
             .frame(maxWidth: 388)
         case .done:
             StoryPlayerChoiceButton(title: "다 봤어요", icon: .iconPlayerCheck, background: .playerGreen) {
-                viewModel.flow.finishStory()
+                viewModel.finishStory()
             }
             .frame(maxWidth: 388)
         case nil:
@@ -195,7 +254,7 @@ struct StoryPlayerView: View {
         }
         .frame(maxWidth: 330)
         StoryPlayerChoiceButton(title: "그만 볼래요", icon: .iconPlayerMoon, background: .playerLavender) {
-            viewModel.flow.declineAnotherStory()
+            viewModel.declineAnotherStory()
         }
         .frame(maxWidth: 330)
     }
@@ -230,10 +289,7 @@ private func previewPlayer(
     var flow = StoryPlayerFlow()
     advance(&flow)
     return NavigationStack {
-        StoryPlayerView(
-            viewModel: StoryPlayerViewModel(story: story, playback: StoryPlayerSample.playback, flow: flow),
-            onStop: {},
-        )
+        StoryPlayerView(viewModel: .preview(story: story, flow: flow))
     }
 }
 
