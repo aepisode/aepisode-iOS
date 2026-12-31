@@ -76,6 +76,19 @@ nonisolated struct StoryCreationFlow: Equatable, Sendable {
         step = .reviewingScript
     }
 
+    /// 다시 쓰기에 실패하면 기존 대본과 무료 다시 쓰기 기회를 돌려준다.
+    mutating func failDrafting() {
+        guard step == .draftingScript else {
+            return
+        }
+        if script != nil {
+            hasUsedFreeRewrite = false
+            step = .reviewingScript
+        } else {
+            step = .writingWorry
+        }
+    }
+
     mutating func rewriteScript() {
         guard step == .reviewingScript, !hasUsedFreeRewrite else {
             return
