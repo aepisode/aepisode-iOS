@@ -225,23 +225,31 @@ struct StoryCreationFlowTests {
 
     @Test func 제작을_시작하기_전에는_어느_단계에서나_작성을_취소할_수_있다() {
         var flow = StoryCreationFlow()
-        #expect(flow.canCancel)
+        expectCancelConfirmation(from: flow, at: .writingWorry)
 
         flow.submitWorry()
-        #expect(flow.step == .fixingWorry)
-        #expect(flow.canCancel)
+        expectCancelConfirmation(from: flow, at: .fixingWorry)
 
         flow.worry = "이를 닦지 않아요"
         flow.submitWorry()
-        #expect(flow.step == .draftingScript)
-        #expect(flow.canCancel)
+        expectCancelConfirmation(from: flow, at: .draftingScript)
 
         flow.finishDrafting(script)
-        #expect(flow.canCancel)
+        expectCancelConfirmation(from: flow, at: .reviewingScript)
 
         flow.startEditing()
-        #expect(flow.step == .editingScript)
-        #expect(flow.canCancel)
+        expectCancelConfirmation(from: flow, at: .editingScript)
+    }
+
+    private func expectCancelConfirmation(
+        from flow: StoryCreationFlow,
+        at step: StoryCreationFlow.Step,
+        sourceLocation: SourceLocation = #_sourceLocation,
+    ) {
+        #expect(flow.step == step, sourceLocation: sourceLocation)
+        var cancelling = flow
+        cancelling.requestCancel()
+        #expect(cancelling.isConfirmingCancel, sourceLocation: sourceLocation)
     }
 
     @Test func 제작을_시작하면_작성을_취소할_수_없다() {
