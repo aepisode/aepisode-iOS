@@ -15,18 +15,21 @@ nonisolated struct SampleStoryScriptRepository: StoryScriptRepository {
 
     private let delay: Duration
     private let failsGeneration: Bool
+    private let failsRewrite: Bool
 
     init(
         delay: Duration = .seconds(2),
         failsGeneration: Bool = UserDefaults.standard.bool(forKey: "failScriptGeneration"),
+        failsRewrite: Bool = UserDefaults.standard.bool(forKey: "failScriptRewrite"),
     ) {
         self.delay = delay
         self.failsGeneration = failsGeneration
+        self.failsRewrite = failsRewrite
     }
 
     func generateScript(worry: String, isRewrite: Bool) async throws -> StoryScript {
         try await Task.sleep(for: delay)
-        guard !failsGeneration else {
+        guard !failsGeneration, !(isRewrite && failsRewrite) else {
             throw SampleError.failed
         }
         if worry.contains("잠") || worry.contains("놀고") {

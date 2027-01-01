@@ -728,6 +728,17 @@ struct SampleStoryScriptRepositoryTests {
             try await repository.generateScript(worry: "이를 닦지 않아요.", isRewrite: false)
         }
     }
+
+    @Test func 다시_쓰기_실패_옵션은_첫_생성은_성공시키고_다시_쓰기만_실패시킨다() async throws {
+        let repository = SampleStoryScriptRepository(delay: .zero, failsGeneration: false, failsRewrite: true)
+
+        let script = try await repository.generateScript(worry: "이를 닦지 않아요.", isRewrite: false)
+        #expect(script.title == "아름이와 속삭이는 칫솔")
+
+        await #expect(throws: SampleStoryScriptRepository.SampleError.failed) {
+            try await repository.generateScript(worry: "이를 닦지 않아요.", isRewrite: true)
+        }
+    }
 }
 
 private struct FakeStoryScriptRepository: StoryScriptRepository {
