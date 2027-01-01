@@ -36,6 +36,27 @@ nonisolated struct StoryCreationFlow: Equatable, Sendable {
     /// 공통 실패 화면에서 `다시 만들기`를 눌렀을 때 돌아갈 단계.
     private var failureReturnStep: Step?
 
+    init() {}
+
+    /// 제작 중인 동화, 보관한 대본, 고민 입력 순서로 시작할 단계를 정한다. 끝난 제작으로는 돌아가지 않는다.
+    init(resuming production: StoryProduction?, draft: StoryDraft?) {
+        if let production, case let .inProgress(stage) = production.status {
+            restore(production.draft)
+            step = .producing(stage)
+        } else if let draft {
+            restore(draft)
+            step = .reviewingScript
+        }
+    }
+
+    /// 보관하거나 제작을 요청할 대본. 고민 입력칸을 고쳤어도 대본을 만들 때 쓴 고민을 담는다.
+    var draft: StoryDraft? {
+        guard let script, let draftedWorry else {
+            return nil
+        }
+        return StoryDraft(worry: draftedWorry, script: script, hasUsedFreeRewrite: hasUsedFreeRewrite)
+    }
+
     /// 별은 제작을 시작할 때 쓰므로, 그 전까지만 작성을 그만둘 수 있다.
     var canCancel: Bool {
         switch step {
@@ -131,33 +152,36 @@ nonisolated struct StoryCreationFlow: Equatable, Sendable {
         step = .reviewingScript
     }
 
-    mutating func startProduction() {
-        guard step == .reviewingScript else {
+    /// 저장소가 알려 준 제작 상태로 단계를 바꾼다. 상태를 몰라 실패 화면을 보여 준 뒤에도 제작이 계속되고 있을 수 있다.
+    mutating func applyProduction(_ production: StoryProduction) {
+        switch step {
+        case .reviewingScript, .producing, .failed:
+            break
+        case .writingWorry, .fixingWorry, .draftingScript, .editingScript, .completed:
             return
         }
-        step = .producing(.started)
-    }
-
-    mutating func updateProduction(_ stage: ProductionStage) {
-        guard case .producing = step else {
-            return
+        restore(production.draft)
+        failureReturnStep = nil
+        switch production.status {
+        case let .inProgress(stage):
+            step = .producing(stage)
+        case .completed:
+            step = .completed
+        case .failed:
+            failureReturnStep = .reviewingScript
+            step = .failed
         }
-        step = .producing(stage)
     }
 
-    mutating func completeProduction() {
-        guard case .producing = step else {
-            return
-        }
-        step = .completed
-    }
-
+    /// 접수하지 못했거나 제작 상태를 알 수 없을 때도 대본을 남긴 채 공통 실패 화면을 보여 준다.
     mutating func failProduction() {
-        guard case .producing = step else {
+        switch step {
+        case .reviewingScript, .producing:
+            failureReturnStep = .reviewingScript
+            step = .failed
+        case .writingWorry, .fixingWorry, .draftingScript, .editingScript, .completed, .failed:
             return
         }
-        failureReturnStep = .reviewingScript
-        step = .failed
     }
 
     /// 첫 생성 실패는 고민 입력으로, 다시 쓰기·제작 실패는 대본 확인으로 돌아간다.
@@ -178,5 +202,12 @@ nonisolated struct StoryCreationFlow: Equatable, Sendable {
 
     mutating func continueWriting() {
         isConfirmingCancel = false
+    }
+
+    private mutating func restore(_ draft: StoryDraft) {
+        worry = draft.worry
+        draftedWorry = draft.worry
+        script = draft.script
+        hasUsedFreeRewrite = draft.hasUsedFreeRewrite
     }
 }

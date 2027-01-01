@@ -37,7 +37,10 @@ struct PreviewViewModelFactory: ViewModelFactory {
     }
 
     func makeStoryCreationViewModel() -> StoryCreationViewModel {
-        return StoryCreationViewModel(scriptRepository: PreviewStoryScriptRepository())
+        return StoryCreationViewModel(
+            scriptRepository: PreviewStoryScriptRepository(),
+            productionRepository: PreviewStoryProductionRepository(),
+        )
     }
 }
 
@@ -60,6 +63,24 @@ private nonisolated struct PreviewStoryRepository: StoryRepository {
 private nonisolated struct PreviewStoryScriptRepository: StoryScriptRepository {
     func generateScript(worry: String, isRewrite: Bool) async throws -> StoryScript {
         return isRewrite ? .previewRewritten : .preview
+    }
+}
+
+private nonisolated struct PreviewStoryProductionRepository: StoryProductionRepository {
+    func requestProduction(of draft: StoryDraft) async throws -> StoryProduction {
+        return StoryProduction(draft: draft, status: .inProgress(.started))
+    }
+
+    func fetchLatestProduction() async throws -> StoryProduction? {
+        return nil
+    }
+
+    func saveNewDraft(_ draft: StoryDraft) async throws {}
+
+    func updateDraft(_ draft: StoryDraft) async throws {}
+
+    func fetchDraft() async throws -> StoryDraft? {
+        return nil
     }
 }
 
