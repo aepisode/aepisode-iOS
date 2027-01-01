@@ -774,7 +774,7 @@ struct StoryCreationViewModelTests {
 
 struct SampleStoryScriptRepositoryTests {
     @Test func 가짜_저장소는_고민에_맞는_샘플_대본을_돌려준다() async throws {
-        let repository = SampleStoryScriptRepository(delay: .zero, failsGeneration: false)
+        let repository = SampleStoryScriptRepository(delay: .zero, failsGeneration: false, failsRewrite: false)
 
         let toothbrushing = try await repository.generateScript(worry: "아이가 과자를 먹고 이를 닦지 않아요.", isRewrite: false)
         let toothbrushingRewritten = try await repository.generateScript(
