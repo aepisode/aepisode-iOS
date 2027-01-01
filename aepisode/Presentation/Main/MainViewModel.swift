@@ -15,20 +15,28 @@ final class MainViewModel {
         case failed
     }
 
-    // TODO(#48): 실제 조회가 연결되면 남은 별과 아이 이름을 샘플 값 대신 조회 결과에서 읽는다.
+    // TODO(#48): 실제 조회가 연결되면 남은 별을 샘플 값 대신 조회 결과에서 읽는다.
     let starCount = 1
-    let childName = "아름이"
 
     private(set) var state: State = .loading
     private let storyRepository: any StoryRepository
+    private let childStore: ChildStore
 
-    init(storyRepository: any StoryRepository) {
+    init(storyRepository: any StoryRepository, childStore: ChildStore) {
         self.storyRepository = storyRepository
+        self.childStore = childStore
+    }
+
+    var childName: String? {
+        return childStore.child?.name
     }
 
     func load() async {
         if state == .failed {
             state = .loading
+        }
+        let childLoad = Task {
+            await childStore.loadIfNeeded()
         }
         do {
             let stories = try await storyRepository.fetchStories()
@@ -38,6 +46,8 @@ final class MainViewModel {
                 try Task.checkCancellation()
                 state = .loaded(.recommended, Array(recommendations.prefix(3)))
             } else {
+                await childLoad.value
+                try Task.checkCancellation()
                 state = .loaded(.myStories, Array(stories.prefix(3)))
             }
         } catch {

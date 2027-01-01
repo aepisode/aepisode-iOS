@@ -81,7 +81,7 @@ struct MainView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 11) {
-                    Text(isFirstVisit ? "우리 아이가 주인공이 돼요" : "\(viewModel.childName)의 오늘을 들려주세요")
+                    Text(isFirstVisit ? "우리 아이가 주인공이 돼요" : "\(viewModel.childName ?? "우리 아이")의 오늘을 들려주세요")
                         .scaledTextStyle(size: 20, lineHeight: 29, weight: .bold, relativeTo: .title3)
                         .foregroundStyle(.ink)
                         .accessibilityAddTraits(.isHeader)

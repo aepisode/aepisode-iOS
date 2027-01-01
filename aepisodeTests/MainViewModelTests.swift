@@ -35,7 +35,7 @@ struct MainViewModelTests {
         let viewModel = MainViewModel(storyRepository: FakeStoryRepository(
             onFetchRecommended: { throw FakeError() },
             onFetch: { [story] },
-        ))
+        ), childStore: ChildStore(repository: FakeChildRepository()))
 
         await viewModel.load()
 
@@ -47,7 +47,7 @@ struct MainViewModelTests {
         let viewModel = MainViewModel(storyRepository: FakeStoryRepository(
             onFetchRecommended: { try await responses.next() },
             onFetch: { [] },
-        ))
+        ), childStore: ChildStore(repository: FakeChildRepository()))
 
         await viewModel.load()
         #expect(viewModel.state == .failed)
@@ -62,7 +62,7 @@ struct MainViewModelTests {
     @Test func 취소된_요청은_실패나_늦게_돌아온_목록을_보여_주지_않는다() async {
         let viewModel = MainViewModel(storyRepository: FakeStoryRepository { [recommendations] in
             return recommendations
-        })
+        }, childStore: ChildStore(repository: FakeChildRepository()))
         let task = Task {
             await viewModel.load()
         }
@@ -71,5 +71,40 @@ struct MainViewModelTests {
         await task.value
 
         #expect(viewModel.state == .loading)
+    }
+
+    @Test func 아이_이름_조회가_끝난_뒤에_최근_동화를_보여_준다() async {
+        let story = Story(id: "my-1", title: "내 동화", topic: "양치 습관")
+        let childRepository = FakeChildRepository()
+        let viewModel = MainViewModel(
+            storyRepository: FakeStoryRepository(onFetch: { [story] }),
+            childStore: ChildStore(repository: childRepository),
+        )
+        childRepository.onFetch = { [weak viewModel] in
+            for _ in 0 ..< 20 {
+                await Task.yield()
+            }
+            #expect(viewModel?.state == .loading)
+        }
+
+        await viewModel.load()
+
+        #expect(viewModel.childName == "하준")
+        #expect(viewModel.state == .loaded(.myStories, [story]))
+    }
+
+    @Test func 아이_이름_조회에_실패해도_최근_동화를_보여_준다() async {
+        let story = Story(id: "my-1", title: "내 동화", topic: "양치 습관")
+        let childRepository = FakeChildRepository()
+        childRepository.remainingFetchFailures = 1
+        let viewModel = MainViewModel(
+            storyRepository: FakeStoryRepository(onFetch: { [story] }),
+            childStore: ChildStore(repository: childRepository),
+        )
+
+        await viewModel.load()
+
+        #expect(viewModel.childName == nil)
+        #expect(viewModel.state == .loaded(.myStories, [story]))
     }
 }
