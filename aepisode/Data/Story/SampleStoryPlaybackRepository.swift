@@ -5,6 +5,8 @@
 //  Created by 성환 on 12/31/26.
 //
 
+import struct SwiftUI.Image
+import class SwiftUI.ImageRenderer
 import UIKit
 
 // TODO(#51): 재생 API를 연결할 때 이 파일과 Resources/SampleNarration을 지운다.
@@ -37,6 +39,8 @@ actor SampleStoryPlaybackRepository: StoryPlaybackRepository {
             ],
             question: "잠잘 시간이 됐어요. 아름이는 어떻게 할까요?",
             desirableBranch: StoryPlayback.Branch(
+                choiceID: .a,
+                choiceImageURL: choiceImageFileURL(for: .iconPlayerToothbrush, name: "choice-a"),
                 choiceTitle: "이를 닦고 잘래요",
                 scenes: [
                     scene(
@@ -58,6 +62,8 @@ actor SampleStoryPlaybackRepository: StoryPlaybackRepository {
                 secondEndingCaption: "치카치카! 아름이는 깨끗해진 이를 보며 활짝 웃었어요.",
             ),
             undesirableBranch: StoryPlayback.Branch(
+                choiceID: .b,
+                choiceImageURL: choiceImageFileURL(for: .iconPlayerMoon, name: "choice-b"),
                 choiceTitle: "그냥 잘래요",
                 scenes: [
                     scene(
@@ -94,7 +100,7 @@ actor SampleStoryPlaybackRepository: StoryPlaybackRepository {
         let subtitleDuration = duration / subtitles.count
         return try StoryPlayback.Scene(
             id: id,
-            imageURL: imageFileURL(for: image, sceneID: id),
+            imageURL: imageFileURL(for: image, name: "scene-\(id)"),
             audioURL: audioFileURL(named: audio),
             duration: duration,
             subtitles: subtitles.enumerated().map { index, text in
@@ -118,11 +124,29 @@ actor SampleStoryPlaybackRepository: StoryPlaybackRepository {
     }
 
     /// 화면은 서버처럼 주소로 그림을 받으므로, 에셋을 파일로 옮겨 주소를 만든다.
-    private func imageFileURL(for image: ImageResource, sceneID: String) throws -> URL {
+    private func imageFileURL(for image: ImageResource, name: String) throws -> URL {
         guard let data = UIImage(resource: image).pngData() else {
             throw CocoaError(.fileWriteUnknown)
         }
-        let url = URL.temporaryDirectory.appending(path: "sample-scene-\(sceneID).png")
+        return try writeImageFile(data, name: name)
+    }
+
+    private func choiceImageFileURL(for resource: ImageResource, name: String) async throws -> URL {
+        guard let data = await Self.choiceImageData(for: resource) else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        return try writeImageFile(data, name: name)
+    }
+
+    @MainActor private static func choiceImageData(for resource: ImageResource) -> Data? {
+        // UIKit에서 벡터 에셋을 PNG로 변환하면 반투명 부분이 어두워진다.
+        let renderer = ImageRenderer(content: Image(resource))
+        renderer.scale = UIImage(resource: resource).scale
+        return renderer.uiImage?.pngData()
+    }
+
+    private func writeImageFile(_ data: Data, name: String) throws -> URL {
+        let url = URL.temporaryDirectory.appending(path: "sample-\(name).png")
         try data.write(to: url, options: .atomic)
         return url
     }

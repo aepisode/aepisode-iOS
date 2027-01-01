@@ -54,7 +54,7 @@ struct StoryPlayerView: View {
         }
         .onChange(of: viewModel.playback) { _, playback in
             if let playback {
-                StoryPlayerSceneView.prefetchImages(of: playback, storyID: viewModel.story.id)
+                StoryPlayerImages.prefetch(of: playback, storyID: viewModel.story.id)
             }
         }
         // 화면을 누르지 않고 끝까지 보므로, 재생하는 동안 자동 잠금으로 화면이 꺼지지 않게 한다.
@@ -195,10 +195,9 @@ struct StoryPlayerView: View {
 
     @ViewBuilder
     private func choiceButtons(playback: StoryPlayback) -> some View {
-        // TODO(#84): 선택지 그림은 동화마다 다르므로 서버에서 받은 그림으로 바꾼다.
         StoryPlayerChoiceButton(
             title: playback.desirableBranch.choiceTitle,
-            icon: .iconPlayerToothbrush,
+            artwork: .choice(playback.desirableBranch.choiceImageSource(storyID: viewModel.story.id)),
             background: .playerMint,
         ) {
             viewModel.choose(.desirable)
@@ -206,7 +205,7 @@ struct StoryPlayerView: View {
         .frame(maxWidth: 330)
         StoryPlayerChoiceButton(
             title: playback.undesirableBranch.choiceTitle,
-            icon: .iconPlayerMoon,
+            artwork: .choice(playback.undesirableBranch.choiceImageSource(storyID: viewModel.story.id)),
             background: .playerLavender,
         ) {
             viewModel.choose(.undesirable)
@@ -218,18 +217,18 @@ struct StoryPlayerView: View {
     private func endingButtons(playback: StoryPlayback) -> some View {
         switch viewModel.flow.endingFollowUp {
         case .canWatchOther:
-            StoryPlayerChoiceButton(title: "궁금해요", icon: .iconPlayerMagnifier, background: .playerSky) {
+            StoryPlayerChoiceButton(title: "궁금해요", artwork: .icon(.iconPlayerMagnifier), background: .playerSky) {
                 viewModel.watchOtherEnding()
             }
             .frame(maxWidth: 330)
-            StoryPlayerChoiceButton(title: "오늘은 여기까지!", icon: .iconPlayerBook, background: .playerCream) {
+            StoryPlayerChoiceButton(title: "오늘은 여기까지!", artwork: .icon(.iconPlayerBook), background: .playerCream) {
                 viewModel.finishStory()
             }
             .frame(maxWidth: 330)
         case .mustWatchOther:
             StoryPlayerChoiceButton(
                 title: playback.desirableEndingInvitation,
-                icon: .iconPlayerToothbrush,
+                artwork: .choice(playback.desirableBranch.choiceImageSource(storyID: viewModel.story.id)),
                 background: .playerMint,
                 titleSize: 21,
             ) {
@@ -237,7 +236,7 @@ struct StoryPlayerView: View {
             }
             .frame(maxWidth: 388)
         case .done:
-            StoryPlayerChoiceButton(title: "다 봤어요", icon: .iconPlayerCheck, background: .playerGreen) {
+            StoryPlayerChoiceButton(title: "다 봤어요", artwork: .icon(.iconPlayerCheck), background: .playerGreen) {
                 viewModel.finishStory()
             }
             .frame(maxWidth: 388)
@@ -248,12 +247,12 @@ struct StoryPlayerView: View {
 
     @ViewBuilder
     private var anotherStoryButtons: some View {
-        StoryPlayerChoiceButton(title: "한 편 더 볼래요", icon: .iconPlayerBook, background: .playerMint) {
+        StoryPlayerChoiceButton(title: "한 편 더 볼래요", artwork: .icon(.iconPlayerBook), background: .playerMint) {
             // TODO(#49): 다음 동화를 고르는 화면으로 연결한다.
             dismiss()
         }
         .frame(maxWidth: 330)
-        StoryPlayerChoiceButton(title: "그만 볼래요", icon: .iconPlayerMoon, background: .playerLavender) {
+        StoryPlayerChoiceButton(title: "그만 볼래요", artwork: .icon(.iconPlayerMoon), background: .playerLavender) {
             viewModel.declineAnotherStory()
         }
         .frame(maxWidth: 330)
