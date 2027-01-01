@@ -92,3 +92,4 @@ PR을 리뷰할 때는 `docs/specs/`, `docs/guides/`, `docs/research/`의 문서
 | --- | --- |
 | [`docs/specs/story-creation.md`](../specs/story-creation.md) | 동화 생성의 고민 입력 검사(`WorryIssue`)나 입력 오류·작성 취소 화면(`aepisode/Presentation/StoryCreation`)을 고칠 때, 고민 입력 기준을 서버와 맞출 때 |
 | `docs/specs/story-playback.md` | 동화 재생 화면(`aepisode/Presentation/Story`의 `StoryPlayer*`, `AVNarrationPlayer`)이나 재생 정보(`StoryPlayback`)를 고치거나, 첫 선택 저장·재생 API 연동처럼 재생 화면에 붙는 기능을 만들 때 |
+| `docs/specs/child-info.md` | 아이 정보 관리 화면(`ChildManagementView`)이나 홈·마이페이지의 아이 이름(`ChildStore`)을 고칠 때, 아이 정보 API를 연동하거나 로그아웃·탈퇴 때 아이 정보를 비우는 기능을 만들 때 |
