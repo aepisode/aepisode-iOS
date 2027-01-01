@@ -8,12 +8,8 @@
 import SwiftUI
 
 struct SettingsView: View {
-    // TODO(#48): 마케팅 수신 동의를 조회하고 변경을 요청하면 화면에만 있는 이 값을 대체한다.
-    @State private var receivesMarketing: Bool
-
-    init(receivesMarketing: Bool = false) {
-        _receivesMarketing = State(initialValue: receivesMarketing)
-    }
+    let marketingConsent: MarketingConsentViewModel
+    @State private var showsSaveFailure = false
 
     var body: some View {
         GeometryReader { proxy in
@@ -34,6 +30,17 @@ struct SettingsView: View {
         }
         .buttonStyle(.plain)
         .settingsScreenStyle(title: "설정")
+        .onAppear {
+            marketingConsent.loadIfNeeded()
+        }
+        .onChange(of: marketingConsent.saveFailureCount) {
+            showsSaveFailure = true
+        }
+        .alert("수신 설정을 변경하지 못했어요", isPresented: $showsSaveFailure) {
+            Button("확인", role: .cancel) {}
+        } message: {
+            Text("잠시 후 다시 시도해 주세요.")
+        }
     }
 
     private var generalRows: some View {
@@ -67,7 +74,12 @@ struct SettingsView: View {
     }
 
     private var marketingToggle: some View {
-        return Toggle(isOn: $receivesMarketing) {
+        let isOn = Binding {
+            marketingConsent.isOn
+        } set: { newValue in
+            marketingConsent.setOn(newValue)
+        }
+        return Toggle(isOn: isOn) {
             Text("마케팅 정보 수신")
                 .scaledTextStyle(size: 15, lineHeight: 22, weight: .bold, relativeTo: .subheadline)
                 .foregroundStyle(.ink)
@@ -117,12 +129,12 @@ private struct MarketingToggleStyle: ToggleStyle {
 
 #Preview("마케팅 수신 꺼짐") {
     NavigationStack {
-        SettingsView()
+        SettingsView(marketingConsent: .preview(isOn: false))
     }
 }
 
 #Preview("마케팅 수신 켜짐") {
     NavigationStack {
-        SettingsView(receivesMarketing: true)
+        SettingsView(marketingConsent: .preview(isOn: true))
     }
 }

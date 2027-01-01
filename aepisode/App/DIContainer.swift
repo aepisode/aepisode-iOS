@@ -15,6 +15,7 @@ final class DIContainer: ViewModelFactory {
     private let storyViewingRepository: any StoryViewingRepository
     private let narrationAudioSession = NarrationAudioSession()
     private let storyScriptRepository: any StoryScriptRepository
+    let marketingConsentViewModel: MarketingConsentViewModel
 
     init(
         database: AppDatabase = .live(),
@@ -23,6 +24,8 @@ final class DIContainer: ViewModelFactory {
         storyPlaybackRepository: any StoryPlaybackRepository = SampleStoryPlaybackRepository(),
         storyViewingRepository: any StoryViewingRepository = SampleStoryViewingRepository(),
         storyScriptRepository: any StoryScriptRepository = SampleStoryScriptRepository(),
+        marketingConsentRepository: any MarketingConsentRepository = SampleMarketingConsentRepository(),
+        marketingConsentCache: any MarketingConsentCache = UserDefaultsMarketingConsentCache(),
     ) {
         self.database = database
         self.apiClient = apiClient
@@ -30,6 +33,10 @@ final class DIContainer: ViewModelFactory {
         self.storyPlaybackRepository = storyPlaybackRepository
         self.storyViewingRepository = storyViewingRepository
         self.storyScriptRepository = storyScriptRepository
+        marketingConsentViewModel = MarketingConsentViewModel(
+            repository: marketingConsentRepository,
+            cache: marketingConsentCache,
+        )
     }
 
     func makeMainViewModel() -> MainViewModel {

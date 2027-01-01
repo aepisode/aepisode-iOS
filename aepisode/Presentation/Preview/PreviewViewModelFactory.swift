@@ -8,6 +8,7 @@
 /// #Preview는 Release에서도 컴파일되므로 #if DEBUG로 감싸면 Release 빌드가 실패한다.
 struct PreviewViewModelFactory: ViewModelFactory {
     var emptyStories = false
+    let marketingConsentViewModel = MarketingConsentViewModel.preview(isOn: false)
 
     func makeMainViewModel() -> MainViewModel {
         return MainViewModel(storyRepository: PreviewStoryRepository(emptyStories: emptyStories))
@@ -60,6 +61,35 @@ private nonisolated struct PreviewStoryRepository: StoryRepository {
 private nonisolated struct PreviewStoryScriptRepository: StoryScriptRepository {
     func generateScript(worry: String, isRewrite: Bool) async throws -> StoryScript {
         return isRewrite ? .previewRewritten : .preview
+    }
+}
+
+private nonisolated struct PreviewMarketingConsentRepository: MarketingConsentRepository {
+    let isAgreed: Bool
+
+    func fetchConsent() async throws -> Bool {
+        return isAgreed
+    }
+
+    func updateConsent(_: Bool) async throws {}
+}
+
+private struct PreviewMarketingConsentCache: MarketingConsentCache {
+    let isAgreed: Bool
+
+    func load() -> Bool? {
+        return isAgreed
+    }
+
+    func save(_: Bool) {}
+}
+
+extension MarketingConsentViewModel {
+    static func preview(isOn: Bool) -> MarketingConsentViewModel {
+        return MarketingConsentViewModel(
+            repository: PreviewMarketingConsentRepository(isAgreed: isOn),
+            cache: PreviewMarketingConsentCache(isAgreed: isOn),
+        )
     }
 }
 
