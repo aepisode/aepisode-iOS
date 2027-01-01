@@ -34,6 +34,10 @@ nonisolated enum RelativeDay: Hashable, Sendable {
 }
 
 extension Calendar {
+    nonisolated static var korea: Calendar {
+        return .gregorian(in: TimeZone(identifier: "Asia/Seoul") ?? .current)
+    }
+
     /// 기기 달력이 불기·연호여도 날짜가 서기로 나오도록 그레고리력으로 고정한다.
     nonisolated static func gregorian(in timeZone: TimeZone) -> Calendar {
         var calendar = Calendar(identifier: .gregorian)

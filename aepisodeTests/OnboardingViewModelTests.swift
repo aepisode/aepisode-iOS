@@ -248,28 +248,10 @@ struct ChildRegistrationViewModelTests {
         #expect(ChildRegistrationViewModel(name: input).name == expected)
     }
 
-    @Test func 출생연도는_올해를_기준으로_최근_연도부터_보여_준다() {
-        let viewModel = ChildRegistrationViewModel(currentYear: 2026)
+    @Test func 출생연도는_서버가_받는_2018년부터_2023년까지_최근_순으로_보여_준다() {
+        let viewModel = ChildRegistrationViewModel()
 
         #expect(viewModel.birthYears == [2023, 2022, 2021, 2020, 2019, 2018])
-    }
-
-    @Test func 해가_바뀌면_출생연도_범위도_함께_옮겨_간다() {
-        let viewModel = ChildRegistrationViewModel(currentYear: 2027)
-
-        #expect(viewModel.birthYears.first == 2024)
-        #expect(viewModel.birthYears.last == 2019)
-    }
-
-    @Test(arguments: [(2018, nil), (2019, 2019)] as [(Int, Int?)])
-    func 해가_바뀐_뒤_출생연도를_열면_목록을_갱신하고_벗어난_선택만_비운다(selected: Int, expected: Int?) {
-        let viewModel = ChildRegistrationViewModel(birthYear: selected, currentYear: 2026)
-
-        viewModel.present(.birthYear, currentYear: 2027)
-
-        #expect(viewModel.birthYears == [2024, 2023, 2022, 2021, 2020, 2019])
-        #expect(viewModel.birthYear == expected)
-        #expect(viewModel.presentedPicker == .birthYear)
     }
 
     @Test func 출생월은_1월부터_12월까지_고를_수_있다() {
