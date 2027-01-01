@@ -27,9 +27,14 @@ nonisolated struct StoryCreationFlow: Equatable, Sendable {
     private(set) var step: Step = .writingWorry
     private(set) var script: StoryScript?
     private(set) var hasUsedFreeRewrite = false
+    private(set) var isDraftingRewrite = false
     private(set) var isConfirmingCancel = false
     /// 지금 대본을 만들 때 쓴 고민. 앞뒤 공백은 빼고 비교한다.
     private var draftedWorry: String?
+    /// 새로 대본을 생성하는 동안에만 담아 두고, 성공할 때 기존 대본과 교체한다.
+    private var pendingDraftWorry: String?
+    /// 공통 실패 화면에서 `다시 만들기`를 눌렀을 때 돌아갈 단계.
+    private var failureReturnStep: Step?
 
     /// 별은 제작을 시작할 때 쓰므로, 그 전까지만 작성을 그만둘 수 있다.
     var canCancel: Bool {
@@ -55,9 +60,8 @@ nonisolated struct StoryCreationFlow: Equatable, Sendable {
             step = .reviewingScript
             return
         }
-        draftedWorry = trimmedWorry
-        script = nil
-        hasUsedFreeRewrite = false
+        pendingDraftWorry = trimmedWorry
+        isDraftingRewrite = false
         step = .draftingScript
     }
 
@@ -73,14 +77,34 @@ nonisolated struct StoryCreationFlow: Equatable, Sendable {
             return
         }
         self.script = script
+        if isDraftingRewrite {
+            hasUsedFreeRewrite = true
+        } else {
+            draftedWorry = pendingDraftWorry
+            hasUsedFreeRewrite = false
+        }
+        pendingDraftWorry = nil
+        isDraftingRewrite = false
         step = .reviewingScript
+    }
+
+    /// 생성에 실패하면 기존 대본과 다시 쓰기 사용 여부를 유지한 채 공통 실패 화면으로 넘어간다.
+    mutating func failDrafting() {
+        guard step == .draftingScript else {
+            return
+        }
+        failureReturnStep = isDraftingRewrite ? .reviewingScript : .writingWorry
+        pendingDraftWorry = nil
+        isDraftingRewrite = false
+        step = .failed
     }
 
     mutating func rewriteScript() {
         guard step == .reviewingScript, !hasUsedFreeRewrite else {
             return
         }
-        hasUsedFreeRewrite = true
+        pendingDraftWorry = nil
+        isDraftingRewrite = true
         step = .draftingScript
     }
 
@@ -132,15 +156,17 @@ nonisolated struct StoryCreationFlow: Equatable, Sendable {
         guard case .producing = step else {
             return
         }
+        failureReturnStep = .reviewingScript
         step = .failed
     }
 
-    /// 같은 대본으로 바로 다시 만들지 않고, 대본을 고칠 수 있게 대본 확인으로 돌아간다.
+    /// 첫 생성 실패는 고민 입력으로, 다시 쓰기·제작 실패는 대본 확인으로 돌아간다.
     mutating func retryAfterFailure() {
         guard step == .failed else {
             return
         }
-        step = .reviewingScript
+        step = failureReturnStep ?? (script == nil ? .writingWorry : .reviewingScript)
+        failureReturnStep = nil
     }
 
     mutating func requestCancel() {

@@ -10,11 +10,17 @@ import Observation
 @Observable
 final class StoryCreationViewModel {
     let suggestions = WorrySuggestion.samples
+    private(set) var cancelPromptHasScript = false
 
     private(set) var flow = StoryCreationFlow()
+    private let scriptRepository: any StoryScriptRepository
     private var appliedSuggestion: WorrySuggestion?
     private var hasSwitchedSuggestion = false
     private var hasShownSampleFailure = false
+
+    init(scriptRepository: any StoryScriptRepository) {
+        self.scriptRepository = scriptRepository
+    }
 
     var worry: String {
         get {
@@ -74,10 +80,22 @@ final class StoryCreationViewModel {
         flow.returnToWorry()
     }
 
-    // TODO(#48): 지금은 버튼을 눌러 샘플 대본으로 넘어간다. 대본 생성을 붙이면 생성이 끝났을 때 넘긴다.
-    func showDraftedScript() {
-        let sample: StoryScriptSample = appliedSuggestion == .bedtime ? .bedtime : .toothbrushing
-        flow.finishDrafting(flow.hasUsedFreeRewrite ? sample.rewrittenScript : sample.script)
+    func draftScript() async {
+        guard flow.step == .draftingScript else {
+            return
+        }
+        let worry = flow.worry
+        let isRewrite = flow.isDraftingRewrite
+        do {
+            let script = try await scriptRepository.generateScript(worry: worry, isRewrite: isRewrite)
+            try Task.checkCancellation()
+            flow.finishDrafting(script)
+        } catch {
+            guard !Task.isCancelled, flow.step == .draftingScript else {
+                return
+            }
+            flow.failDrafting()
+        }
     }
 
     func rewriteScript() {
@@ -124,10 +142,18 @@ final class StoryCreationViewModel {
     }
 
     func requestCancel() {
+        guard flow.canCancel else {
+            return
+        }
+        // 취소 확인 화면을 연 뒤 생성이 끝나도 안내 문구가 도중에 바뀌지 않도록 열었을 때의 상태를 기억한다.
+        if !flow.isConfirmingCancel {
+            cancelPromptHasScript = flow.script != nil
+        }
         flow.requestCancel()
     }
 
     func continueWriting() {
         flow.continueWriting()
+        cancelPromptHasScript = false
     }
 }

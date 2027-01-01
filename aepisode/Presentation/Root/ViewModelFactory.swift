@@ -13,4 +13,5 @@ protocol ViewModelFactory {
     func makeConversationGuideDetailViewModel(guide: ConversationGuide) -> ConversationGuideDetailViewModel
     func makeStarHistoryViewModel() -> StarHistoryViewModel
     func makeStoryPlayerViewModel(story: Story) -> StoryPlayerViewModel
+    func makeStoryCreationViewModel() -> StoryCreationViewModel
 }

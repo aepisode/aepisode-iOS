@@ -11,7 +11,7 @@ struct StoryCreationView: View {
     @State private var viewModel: StoryCreationViewModel
     @Environment(\.dismiss) private var dismiss
 
-    init(viewModel: StoryCreationViewModel = StoryCreationViewModel()) {
+    init(viewModel: StoryCreationViewModel) {
         _viewModel = State(initialValue: viewModel)
     }
 
@@ -30,6 +30,13 @@ struct StoryCreationView: View {
                     }
                 }
             }
+            // `ScriptDraftingView`에 걸면 취소 확인 화면을 여는 순간 진행 중인 요청이 끊기므로 바깥에 둔다.
+            .task(id: viewModel.flow.step == .draftingScript) {
+                guard viewModel.flow.step == .draftingScript else {
+                    return
+                }
+                await viewModel.draftScript()
+            }
     }
 
     private var showsBackButton: Bool {
@@ -43,7 +50,7 @@ struct StoryCreationView: View {
     private var content: some View {
         if viewModel.flow.isConfirmingCancel {
             CreationCancelView(
-                hasScript: viewModel.flow.script != nil,
+                hasScript: viewModel.cancelPromptHasScript,
                 onContinue: viewModel.continueWriting,
                 onLeave: { dismiss() },
             )
@@ -60,7 +67,7 @@ struct StoryCreationView: View {
         case .fixingWorry:
             WorryFixView(viewModel: viewModel)
         case .draftingScript:
-            ScriptDraftingView(onCancel: viewModel.requestCancel, onShowScript: viewModel.showDraftedScript)
+            ScriptDraftingView(onCancel: viewModel.requestCancel)
         case .reviewingScript:
             if let script = viewModel.flow.script {
                 ScriptReviewView(
@@ -101,6 +108,6 @@ struct StoryCreationView: View {
 
 #Preview {
     NavigationStack {
-        StoryCreationView()
+        StoryCreationView(viewModel: PreviewViewModelFactory().makeStoryCreationViewModel())
     }
 }

@@ -35,6 +35,10 @@ struct PreviewViewModelFactory: ViewModelFactory {
     func makeStoryPlayerViewModel(story: Story) -> StoryPlayerViewModel {
         return .preview(story: story)
     }
+
+    func makeStoryCreationViewModel() -> StoryCreationViewModel {
+        return StoryCreationViewModel(scriptRepository: PreviewStoryScriptRepository())
+    }
 }
 
 private nonisolated struct PreviewStoryRepository: StoryRepository {
@@ -53,6 +57,28 @@ private nonisolated struct PreviewStoryRepository: StoryRepository {
     }
 }
 
+private nonisolated struct PreviewStoryScriptRepository: StoryScriptRepository {
+    func generateScript(worry: String, isRewrite: Bool) async throws -> StoryScript {
+        return isRewrite ? .previewRewritten : .preview
+    }
+}
+
 extension Story {
     nonisolated static let preview = Story(id: "preview", title: "아름이와 속삭이는 칫솔", topic: "양치 습관")
+}
+
+extension StoryScript {
+    nonisolated static let preview = StoryScript(
+        title: "아름이와 속삭이는 칫솔",
+        body: "자기 전, 아름이는 달콤한 과자를 먹었어요.\n칫솔이 속삭였어요. “우리 같이 이를 닦을까?”",
+        desirableEnding: .init(choice: "이를 닦고 자면", result: "개운한 기분으로 편안히 잠들어요."),
+        undesirableEnding: .init(choice: "그냥 잠들면", result: "이 사이에 낀 과자가 자꾸 신경 쓰여요."),
+    )
+
+    nonisolated static let previewRewritten = StoryScript(
+        title: "칫솔 요정의 초대",
+        body: "아름이가 이불에 쏙 들어가자 작은 칫솔 요정이 나타났어요. “함께 거품 구름을 만들어 볼까?”",
+        desirableEnding: .init(choice: "이를 닦으면", result: "입안이 개운해져요."),
+        undesirableEnding: .init(choice: "그냥 자면", result: "과자 조각이 자꾸 신경 쓰여요."),
+    )
 }

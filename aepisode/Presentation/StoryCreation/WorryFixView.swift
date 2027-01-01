@@ -88,13 +88,13 @@ struct WorryFixView: View {
 }
 
 #Preview("짧은 고민") {
-    let viewModel = StoryCreationViewModel()
+    let viewModel = PreviewViewModelFactory().makeStoryCreationViewModel()
     viewModel.worry = "양치"
     return WorryFixView(viewModel: viewModel)
 }
 
 #Preview("전화번호 포함") {
-    let viewModel = StoryCreationViewModel()
+    let viewModel = PreviewViewModelFactory().makeStoryCreationViewModel()
     viewModel.worry = "이를 닦지 않아요. 010-0000-0000"
     return WorryFixView(viewModel: viewModel)
 }

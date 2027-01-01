@@ -65,7 +65,7 @@ struct RootView: View {
         case let .storyPlayer(story):
             StoryPlayerView(viewModel: viewModelFactory.makeStoryPlayerViewModel(story: story))
         case .storyCreation:
-            StoryCreationView()
+            StoryCreationView(viewModel: viewModelFactory.makeStoryCreationViewModel())
         case .myPage:
             MyPageView()
         case .accountInfo:
