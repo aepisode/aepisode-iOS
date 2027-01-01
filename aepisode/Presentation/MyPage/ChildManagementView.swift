@@ -8,11 +8,48 @@
 import SwiftUI
 
 struct ChildManagementView: View {
-    @State private var viewModel = ChildManagementViewModel()
+    @Environment(\.dismiss) private var dismiss
+    @State private var viewModel: ChildManagementViewModel
+    @State private var retryCount = 0
     @FocusState private var isNameFocused: Bool
 
+    init(viewModel: ChildManagementViewModel) {
+        _viewModel = State(initialValue: viewModel)
+    }
+
     var body: some View {
-        GeometryReader { proxy in
+        Group {
+            switch viewModel.state {
+            case .loading:
+                ProgressView()
+            case .editing:
+                form
+            case .failed:
+                ContentUnavailableView {
+                    Label("아이 정보를 불러오지 못했어요", systemImage: "exclamationmark.triangle")
+                } actions: {
+                    Button("다시 시도") { retryCount += 1 }
+                        .tint(.linkBlue)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .settingsScreenStyle(title: "아이 정보 관리")
+        .task(id: retryCount) {
+            await viewModel.load()
+        }
+        .onChange(of: viewModel.isSaved) {
+            dismiss()
+        }
+        .alert("저장하지 못했어요", isPresented: $viewModel.showsSaveFailure) {
+            Button("확인", role: .cancel) {}
+        } message: {
+            Text("잠시 후 다시 시도해 주세요.")
+        }
+    }
+
+    private var form: some View {
+        return GeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     SettingsScreenTitle(title: "아이 정보 관리")
@@ -20,14 +57,10 @@ struct ChildManagementView: View {
                         .scaledTextStyle(size: 14, lineHeight: 20, relativeTo: .subheadline)
                         .foregroundStyle(.inkSecondary)
                         .padding(.top, 9)
-                    nameInput
+                    inputs
                         .padding(.top, 54)
-                    birthYearInput
-                        .padding(.top, 10)
-                    birthMonthInput
-                        .padding(.top, 29)
-                    genderInput
-                        .padding(.top, 29)
+                        // disabled를 쓰면 짧은 저장에도 입력 칸이 모두 흐려졌다 돌아온다.
+                        .allowsHitTesting(!viewModel.isSaving)
                     Spacer(minLength: 32)
                     saveButton
                 }
@@ -38,7 +71,18 @@ struct ChildManagementView: View {
             }
             .scrollDismissesKeyboard(.interactively)
         }
-        .settingsScreenStyle(title: "아이 정보 관리")
+    }
+
+    private var inputs: some View {
+        return VStack(alignment: .leading, spacing: 0) {
+            nameInput
+            birthYearInput
+                .padding(.top, 10)
+            birthMonthInput
+                .padding(.top, 29)
+            genderInput
+                .padding(.top, 29)
+        }
     }
 
     private var nameInput: some View {
@@ -51,11 +95,15 @@ struct ChildManagementView: View {
                     .foregroundStyle(.inkSecondary)
                     .focused($isNameFocused)
                     .submitLabel(.done)
+                    // name의 didSet에서 자르면 TextField에는 10자를 넘긴 글자가 그대로 남는다.
+                    .onChange(of: viewModel.name) {
+                        viewModel.truncateName()
+                    }
                     .accessibilityLabel("동화에서 부를 이름 또는 별명")
             }
             .onTapGesture { isNameFocused = true }
             .padding(.top, 9)
-            Text("최대 10자")
+            Text(viewModel.isNameEmpty ? "이름을 입력해 주세요" : "최대 \(ChildName.maxLength)자")
                 .scaledTextStyle(size: 13, lineHeight: 19, relativeTo: .footnote)
                 .foregroundStyle(.inkSecondary)
                 .padding(.top, 6)
@@ -91,7 +139,10 @@ struct ChildManagementView: View {
 
     private var saveButton: some View {
         return Button {
-            // TODO(#48): 입력을 검사하고 아이 정보를 저장한다.
+            isNameFocused = false
+            Task {
+                await viewModel.save()
+            }
         } label: {
             Text("저장하기")
                 .scaledTextStyle(size: 15, lineHeight: 21, weight: .bold, relativeTo: .subheadline)
@@ -101,6 +152,7 @@ struct ChildManagementView: View {
                 .background(.ink, in: RoundedRectangle(cornerRadius: 12, style: .circular))
         }
         .buttonStyle(.plain)
+        .disabled(!viewModel.canSave)
     }
 
     private func selectionInput<Value: Hashable>(
@@ -154,6 +206,17 @@ struct ChildManagementView: View {
 
 #Preview {
     NavigationStack {
-        ChildManagementView()
+        ChildManagementView(viewModel: PreviewViewModelFactory().makeChildManagementViewModel())
+    }
+}
+
+private extension ChildGender {
+    var title: String {
+        switch self {
+        case .girl:
+            return "여아"
+        case .boy:
+            return "남아"
+        }
     }
 }

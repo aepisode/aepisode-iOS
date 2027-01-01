@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct MyPageView: View {
+    let childStore: ChildStore
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -23,10 +25,13 @@ struct MyPageView: View {
         }
         .buttonStyle(.plain)
         .settingsScreenStyle(title: "마이페이지")
+        .task {
+            await childStore.loadIfNeeded()
+        }
     }
 
     private var accountCard: some View {
-        let guardianName = "\(MyPageSample.childName) 보호자"
+        let guardianName = childStore.child.map { "\($0.name) 보호자" } ?? "보호자"
         return NavigationLink(value: AppRoute.accountInfo) {
             VStack(alignment: .leading, spacing: 9) {
                 Text(guardianName)
@@ -46,8 +51,6 @@ struct MyPageView: View {
     }
 
     private var menuRows: some View {
-        let childSummary =
-            "\(MyPageSample.childName)   \(MyPageSample.birthYear)년 \(MyPageSample.birthMonth)월생"
         return VStack(spacing: 0) {
             menuRow(.childManagement, title: "아이 정보 관리", detail: childSummary)
             menuRow(
@@ -62,6 +65,18 @@ struct MyPageView: View {
         }
     }
 
+    private var childSummary: String {
+        switch childStore.state {
+        case .loading:
+            // 빈 문자열이면 줄 높이가 사라져 조회가 끝날 때 아래 메뉴가 밀린다.
+            return " "
+        case let .loaded(child):
+            return "\(child.name)   \(child.birthYear)년 \(child.birthMonth)월생"
+        case .failed:
+            return "정보를 불러오지 못했어요"
+        }
+    }
+
     private func menuRow(_ route: AppRoute, title: String, detail: String) -> some View {
         return NavigationLink(value: route) {
             SettingsRowLabel(title: title, detail: detail, topPadding: 20, bottomPadding: 11)
@@ -71,6 +86,6 @@ struct MyPageView: View {
 
 #Preview {
     NavigationStack {
-        MyPageView()
+        MyPageView(childStore: PreviewViewModelFactory().childStore)
     }
 }

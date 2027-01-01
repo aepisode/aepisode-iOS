@@ -8,9 +8,17 @@
 /// #Preview는 Release에서도 컴파일되므로 #if DEBUG로 감싸면 Release 빌드가 실패한다.
 struct PreviewViewModelFactory: ViewModelFactory {
     var emptyStories = false
+    let childStore = ChildStore(repository: PreviewChildRepository())
 
     func makeMainViewModel() -> MainViewModel {
-        return MainViewModel(storyRepository: PreviewStoryRepository(emptyStories: emptyStories))
+        return MainViewModel(
+            storyRepository: PreviewStoryRepository(emptyStories: emptyStories),
+            childStore: childStore,
+        )
+    }
+
+    func makeChildManagementViewModel() -> ChildManagementViewModel {
+        return ChildManagementViewModel(childStore: childStore)
     }
 
     func makeStoryListViewModel(initialTab: StoryListTab) -> StoryListViewModel {
@@ -54,6 +62,16 @@ private nonisolated struct PreviewStoryRepository: StoryRepository {
             Story(id: "preview-2", title: "장난감들이 집을 잃었어요", topic: "장난감 정리", isRecommended: true),
             Story(id: "preview-3", title: "무지개 밭의 일곱 가지 맛", topic: "골고루 먹기", isRecommended: true),
         ]
+    }
+}
+
+private nonisolated struct PreviewChildRepository: ChildRepository {
+    func fetchChild() async throws -> Child {
+        return Child(name: "아름이", birthYear: 2021, birthMonth: 5, gender: .girl)
+    }
+
+    func updateChild(_ child: Child) async throws -> Child {
+        return child
     }
 }
 

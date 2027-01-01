@@ -67,11 +67,11 @@ struct RootView: View {
         case .storyCreation:
             StoryCreationView(viewModel: viewModelFactory.makeStoryCreationViewModel())
         case .myPage:
-            MyPageView()
+            MyPageView(childStore: viewModelFactory.childStore)
         case .accountInfo:
             AccountInfoView()
         case .childManagement:
-            ChildManagementView()
+            ChildManagementView(viewModel: viewModelFactory.makeChildManagementViewModel())
         case .termsAndConsent:
             TermsAndConsentView()
         case .conversationGuideList:
