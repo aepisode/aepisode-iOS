@@ -9,17 +9,32 @@ import Observation
 
 @Observable
 final class StoryCreationViewModel {
+    enum ResumeState {
+        case loading
+        case loaded
+        case failed
+    }
+
     let suggestions = WorrySuggestion.samples
     private(set) var cancelPromptHasScript = false
 
     private(set) var flow = StoryCreationFlow()
+    private(set) var resumeState = ResumeState.loading
+    private(set) var isRequestingProduction = false
+    private(set) var isCheckingProduction = false
+    /// 마지막으로 시작한 대본 보관. 화면이 바뀌어도 끊기지 않게 화면의 작업과 따로 돈다.
+    @ObservationIgnored private(set) var draftSaving: Task<Void, Never>?
+
     private let scriptRepository: any StoryScriptRepository
+    private let productionRepository: any StoryProductionRepository
     private var appliedSuggestion: WorrySuggestion?
     private var hasSwitchedSuggestion = false
-    private var hasShownSampleFailure = false
+    private var needsProductionCheck = false
+    private var hasUnsavedScript = false
 
-    init(scriptRepository: any StoryScriptRepository) {
+    init(scriptRepository: any StoryScriptRepository, productionRepository: any StoryProductionRepository) {
         self.scriptRepository = scriptRepository
+        self.productionRepository = productionRepository
     }
 
     var worry: String {
@@ -52,6 +67,35 @@ final class StoryCreationViewModel {
     /// 적은 고민도 만든 대본도 없으면 사라질 것이 없으므로 확인하지 않고 나간다.
     var needsCancelConfirmation: Bool {
         return worryIssue != .empty || flow.script != nil
+    }
+
+    /// 진행 중인 제작이나 보관한 대본이 있으면 그 단계에서 시작한다.
+    func resume() async {
+        guard resumeState == .loading else {
+            return
+        }
+        do {
+            let production = try await productionRepository.fetchLatestProduction()
+            let draft = try await productionRepository.fetchDraft()
+            guard !Task.isCancelled, resumeState == .loading else {
+                return
+            }
+            flow = StoryCreationFlow(resuming: production, draft: draft)
+            resumeState = .loaded
+        } catch {
+            guard !Task.isCancelled, resumeState == .loading else {
+                return
+            }
+            // 고민 입력으로 보내면 진행 중인 제작이 없는 것처럼 보이므로 다시 확인하게 한다.
+            resumeState = .failed
+        }
+    }
+
+    func retryResume() {
+        guard resumeState == .failed else {
+            return
+        }
+        resumeState = .loading
     }
 
     func applySuggestion(_ suggestion: WorrySuggestion) {
@@ -90,6 +134,12 @@ final class StoryCreationViewModel {
             let script = try await scriptRepository.generateScript(worry: worry, isRewrite: isRewrite)
             try Task.checkCancellation()
             flow.finishDrafting(script)
+            // 작성 취소를 확인하는 중에 끝난 대본은 계속 작성을 눌렀을 때만 보관한다.
+            if flow.isConfirmingCancel {
+                hasUnsavedScript = true
+            } else {
+                saveNewDraft()
+            }
         } catch {
             guard !Task.isCancelled, flow.step == .draftingScript else {
                 return
@@ -112,33 +162,94 @@ final class StoryCreationViewModel {
 
     func saveEditing(title: String, body: String) {
         flow.saveEditing(title: title, body: body)
-    }
-
-    func startProduction() {
-        flow.startProduction()
-    }
-
-    // TODO(#48): 제작 상태 조회를 붙이면 서버가 알려 준 상태로 바꾼다.
-    // 지금은 누를 때마다 다음 상태로 넘어가고, 실패 화면을 볼 수 있게 잠자리 고민의 첫 제작만 실패시킨다.
-    func checkProduction() {
-        guard case let .producing(stage) = flow.step else {
+        guard flow.step == .reviewingScript, let draft = flow.draft else {
             return
         }
-        switch stage {
-        case .started where appliedSuggestion == .bedtime && !hasShownSampleFailure:
-            hasShownSampleFailure = true
-            flow.failProduction()
-        case .started:
-            flow.updateProduction(.delayed)
-        case .delayed:
-            flow.updateProduction(.finishing)
-        case .finishing:
-            flow.completeProduction()
+        enqueueSave { [productionRepository] in
+            try await productionRepository.updateDraft(draft)
         }
     }
 
-    func retryAfterFailure() {
-        flow.retryAfterFailure()
+    /// 여러 번 눌러도 접수가 끝날 때까지는 한 번만 요청한다.
+    func startProduction() async {
+        guard flow.step == .reviewingScript, !isRequestingProduction, let draft = flow.draft else {
+            return
+        }
+        isRequestingProduction = true
+        defer { isRequestingProduction = false }
+        await draftSaving?.value
+        do {
+            try await flow.applyProduction(productionRepository.requestProduction(of: draft))
+        } catch {
+            await confirmProductionAfterRequestFailure()
+        }
+    }
+
+    func checkProduction() async {
+        guard case .producing = flow.step, !isCheckingProduction else {
+            return
+        }
+        isCheckingProduction = true
+        defer { isCheckingProduction = false }
+        do {
+            if let production = try await fetchCurrentProduction() {
+                flow.applyProduction(production)
+            } else {
+                flow.failProduction()
+            }
+        } catch {
+            flow.failProduction()
+            needsProductionCheck = true
+        }
+    }
+
+    /// 제작 상태를 몰라서 실패 화면을 보여 줬다면, 대본 확인으로 돌아가기 전에 제작이 계속되고 있는지 먼저 확인한다.
+    func retryAfterFailure() async {
+        guard needsProductionCheck else {
+            flow.retryAfterFailure()
+            return
+        }
+        guard !isCheckingProduction else {
+            return
+        }
+        isCheckingProduction = true
+        defer { isCheckingProduction = false }
+        do {
+            let production = try await fetchCurrentProduction()
+            needsProductionCheck = false
+            if let production, production.status != .failed {
+                flow.applyProduction(production)
+            } else {
+                flow.retryAfterFailure()
+            }
+        } catch {
+            // 아직 상태를 알 수 없으므로 실패 화면에 남아 다시 누를 수 있게 한다.
+        }
+    }
+
+    /// 접수 응답만 받지 못했을 수 있으므로, 실패로 보여 주기 전에 제작이 시작됐는지 확인한다.
+    private func confirmProductionAfterRequestFailure() async {
+        do {
+            if let production = try await fetchCurrentProduction(), production.status != .failed {
+                flow.applyProduction(production)
+            } else {
+                flow.failProduction()
+            }
+        } catch {
+            flow.failProduction()
+            needsProductionCheck = true
+        }
+    }
+
+    /// 이미 끝난 다른 동화의 제작을 지금 대본의 결과로 보여 주지 않는다.
+    private func fetchCurrentProduction() async throws -> StoryProduction? {
+        guard let production = try await productionRepository.fetchLatestProduction() else {
+            return nil
+        }
+        if case .inProgress = production.status {
+            return production
+        }
+        return production.draft == flow.draft ? production : nil
     }
 
     func requestCancel() {
@@ -155,5 +266,27 @@ final class StoryCreationViewModel {
     func continueWriting() {
         flow.continueWriting()
         cancelPromptHasScript = false
+        if hasUnsavedScript {
+            saveNewDraft()
+        }
+    }
+
+    private func saveNewDraft() {
+        hasUnsavedScript = false
+        guard let draft = flow.draft else {
+            return
+        }
+        enqueueSave { [productionRepository] in
+            try await productionRepository.saveNewDraft(draft)
+        }
+    }
+
+    /// 나중에 고친 내용이 먼저 저장된 뒤 예전 내용으로 덮이지 않게 차례로 보관한다.
+    /// 보관에 실패해도 화면의 대본으로 계속 제작할 수 있으므로 작성을 막지 않는다.
+    private func enqueueSave(_ save: @escaping @Sendable () async throws -> Void) {
+        draftSaving = Task { [previous = draftSaving] in
+            await previous?.value
+            try? await save()
+        }
     }
 }
