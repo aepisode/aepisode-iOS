@@ -67,7 +67,7 @@ struct RootView: View {
         case .storyCreation:
             StoryCreationView(viewModel: viewModelFactory.makeStoryCreationViewModel())
         case .myPage:
-            MyPageView()
+            MyPageView(marketingConsent: viewModelFactory.marketingConsentViewModel)
         case .accountInfo:
             AccountInfoView()
         case .childManagement:
@@ -83,7 +83,7 @@ struct RootView: View {
         case .starHistory:
             StarHistoryView(viewModel: viewModelFactory.makeStarHistoryViewModel())
         case .settings:
-            SettingsView()
+            SettingsView(marketingConsent: viewModelFactory.marketingConsentViewModel)
         case .splash:
             SplashView(onFinish: replaceSplashWithLogin)
         case .logoutConfirmation:

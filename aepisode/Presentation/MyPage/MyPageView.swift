@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct MyPageView: View {
+    let marketingConsent: MarketingConsentViewModel
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -23,6 +25,9 @@ struct MyPageView: View {
         }
         .buttonStyle(.plain)
         .settingsScreenStyle(title: "마이페이지")
+        .onAppear {
+            marketingConsent.loadIfNeeded()
+        }
     }
 
     private var accountCard: some View {
@@ -71,6 +76,6 @@ struct MyPageView: View {
 
 #Preview {
     NavigationStack {
-        MyPageView()
+        MyPageView(marketingConsent: .preview(isOn: false))
     }
 }
