@@ -102,11 +102,11 @@ struct StoryCreationFlowTests {
         #expect(flow.step == .reviewingScript)
         #expect(flow.script == script)
 
-        flow.startProduction()
+        flow.apply(.inProgress(.started))
         #expect(flow.step == .producing(.started))
-        flow.updateProduction(.delayed)
+        flow.apply(.inProgress(.delayed))
         #expect(flow.step == .producing(.delayed))
-        flow.completeProduction()
+        flow.apply(.completed)
         #expect(flow.step == .completed)
     }
 
@@ -176,7 +176,7 @@ struct StoryCreationFlowTests {
 
     @Test func 제작에_실패한_뒤에도_고민이_그대로면_대본을_지킨다() {
         var flow = reviewingFlow()
-        flow.startProduction()
+        flow.apply(.inProgress(.started))
         flow.failProduction()
         flow.retryAfterFailure()
 
@@ -234,7 +234,7 @@ struct StoryCreationFlowTests {
 
     @Test func 제작에_실패하면_대본을_유지한_채_대본_확인으로_돌아간다() {
         var flow = reviewingFlow()
-        flow.startProduction()
+        flow.apply(.inProgress(.started))
 
         flow.failProduction()
         #expect(flow.step == .failed)
@@ -288,9 +288,9 @@ struct StoryCreationFlowTests {
 
     @Test func 제작을_시작하면_작성을_취소할_수_없다() {
         var producing = reviewingFlow()
-        producing.startProduction()
+        producing.apply(.inProgress(.started))
         var completed = producing
-        completed.completeProduction()
+        completed.apply(.completed)
         var failed = producing
         failed.failProduction()
 
@@ -310,13 +310,15 @@ struct StoryCreationFlowTests {
         #expect(flow.script == script)
     }
 
-    @Test func 제작_중이_아니면_완성이나_실패로_넘어가지_않는다() {
+    @Test func 대본을_고치는_중에는_제작_상태를_반영하지_않는다() {
         var flow = reviewingFlow()
+        flow.startEditing()
+        let before = flow
 
-        flow.completeProduction()
+        flow.apply(.completed)
         flow.failProduction()
 
-        #expect(flow.step == .reviewingScript)
+        #expect(flow == before)
     }
 
     @Test func 대본_생성에_실패하면_공통_실패_화면을_거쳐_고민을_유지한_채_고민_입력으로_돌아간다() {
@@ -368,7 +370,10 @@ struct StoryCreationViewModelTests {
     private func makeViewModel(
         generate: @escaping @Sendable (String, Bool) async throws -> StoryScript = { _, _ in .preview },
     ) -> StoryCreationViewModel {
-        return StoryCreationViewModel(scriptRepository: FakeStoryScriptRepository(onGenerate: generate))
+        return StoryCreationViewModel(
+            scriptRepository: FakeStoryScriptRepository(onGenerate: generate),
+            productionRepository: FakeStoryProductionRepository(),
+        )
     }
 
     @Test func 추천_문장을_누르면_입력칸이_채워진다() {
@@ -434,26 +439,11 @@ struct StoryCreationViewModelTests {
         #expect(viewModel.worryIssue == nil)
     }
 
-    @Test func 잠자리_고민은_첫_제작만_실패하고_다시_만들면_완성된다() async {
-        let viewModel = makeViewModel()
-        viewModel.applySuggestion(.bedtime)
-        viewModel.submitWorry()
-        await viewModel.draftScript()
-
-        viewModel.startProduction()
-        viewModel.checkProduction()
-        #expect(viewModel.flow.step == .failed)
-
-        viewModel.retryAfterFailure()
-        viewModel.startProduction()
-        viewModel.checkProduction()
-        viewModel.checkProduction()
-        viewModel.checkProduction()
-        #expect(viewModel.flow.step == .completed)
-    }
-
     @Test func 컨테이너에_넣은_StoryScriptRepository로_대본을_생성한다() async {
-        let container = DIContainer(storyScriptRepository: FakeStoryScriptRepository { _, _ in rewrittenScript })
+        let container = DIContainer(
+            storyScriptRepository: FakeStoryScriptRepository { _, _ in rewrittenScript },
+            storyProductionRepository: FakeStoryProductionRepository(),
+        )
         let viewModel = container.makeStoryCreationViewModel()
         viewModel.applySuggestion(.toothbrushing)
         viewModel.submitWorry()
@@ -493,7 +483,7 @@ struct StoryCreationViewModelTests {
         #expect(viewModel.worry == WorrySuggestion.toothbrushing.worry)
         #expect(viewModel.flow.script == nil)
 
-        viewModel.retryAfterFailure()
+        await viewModel.retryAfterFailure()
         #expect(viewModel.flow.step == .writingWorry)
         #expect(viewModel.worry == WorrySuggestion.toothbrushing.worry)
 
@@ -520,7 +510,7 @@ struct StoryCreationViewModelTests {
         #expect(viewModel.flow.script == script)
         #expect(!viewModel.flow.hasUsedFreeRewrite)
 
-        viewModel.retryAfterFailure()
+        await viewModel.retryAfterFailure()
         #expect(viewModel.flow.step == .reviewingScript)
         #expect(viewModel.flow.script == script)
         #expect(!viewModel.flow.hasUsedFreeRewrite)
@@ -587,7 +577,7 @@ struct StoryCreationViewModelTests {
         #expect(viewModel.flow.step == .failed)
         #expect(viewModel.worry == WorrySuggestion.toothbrushing.worry)
 
-        viewModel.retryAfterFailure()
+        await viewModel.retryAfterFailure()
         #expect(viewModel.flow.step == .writingWorry)
         #expect(viewModel.worry == WorrySuggestion.toothbrushing.worry)
     }
@@ -695,7 +685,7 @@ struct StoryCreationViewModelTests {
         #expect(!viewModel.flow.isConfirmingCancel)
         #expect(viewModel.flow.step == .failed)
 
-        viewModel.retryAfterFailure()
+        await viewModel.retryAfterFailure()
         #expect(viewModel.flow.step == .writingWorry)
         #expect(viewModel.worry == WorrySuggestion.toothbrushing.worry)
     }
@@ -730,7 +720,17 @@ struct SampleStoryScriptRepositoryTests {
     }
 }
 
-private struct FakeStoryScriptRepository: StoryScriptRepository {
+extension StoryCreationFlow {
+    /// 지금 대본으로 접수한 제작의 상태를 반영한다.
+    mutating func apply(_ status: StoryProduction.Status) {
+        guard let draft else {
+            return
+        }
+        applyProduction(StoryProduction(draft: draft, status: status))
+    }
+}
+
+struct FakeStoryScriptRepository: StoryScriptRepository {
     let onGenerate: @Sendable (String, Bool) async throws -> StoryScript
 
     func generateScript(worry: String, isRewrite: Bool) async throws -> StoryScript {
@@ -772,7 +772,7 @@ private actor CallCounter {
     }
 }
 
-private actor DraftGate {
+actor DraftGate {
     private var hasStarted = false
     private var startWaiter: CheckedContinuation<Void, Never>?
     private var releaseWaiter: CheckedContinuation<Void, Never>?
