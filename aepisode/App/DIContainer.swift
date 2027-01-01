@@ -11,15 +11,19 @@ final class DIContainer: ViewModelFactory {
     // TODO: 연동할 서버 API가 아직 없어 쓰는 곳이 없다. 첫 API를 연동할 때 Repository에 넘긴다.
     private let apiClient: APIClient
     private let storyRepository: any StoryRepository
+    private let storyPlaybackRepository: any StoryPlaybackRepository
+    private let narrationAudioSession = NarrationAudioSession()
 
     init(
         database: AppDatabase = .live(),
         apiClient: APIClient = APIClient(baseURL: APIConfiguration.baseURL()),
         storyRepository: any StoryRepository = SampleStoryRepository(),
+        storyPlaybackRepository: any StoryPlaybackRepository = SampleStoryPlaybackRepository(),
     ) {
         self.database = database
         self.apiClient = apiClient
         self.storyRepository = storyRepository
+        self.storyPlaybackRepository = storyPlaybackRepository
     }
 
     func makeMainViewModel() -> MainViewModel {
@@ -43,6 +47,10 @@ final class DIContainer: ViewModelFactory {
     }
 
     func makeStoryPlayerViewModel(story: Story) -> StoryPlayerViewModel {
-        return StoryPlayerViewModel(story: story, playback: StoryPlayerSample.playback)
+        return StoryPlayerViewModel(
+            story: story,
+            playbackRepository: storyPlaybackRepository,
+            narrationPlayer: AVNarrationPlayer(audioSession: narrationAudioSession),
+        )
     }
 }
