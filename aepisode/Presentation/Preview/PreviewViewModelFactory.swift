@@ -33,7 +33,7 @@ struct PreviewViewModelFactory: ViewModelFactory {
     }
 
     func makeStoryPlayerViewModel(story: Story) -> StoryPlayerViewModel {
-        return StoryPlayerViewModel(story: story, playback: StoryPlayerSample.playback)
+        return .preview(story: story)
     }
 }
 

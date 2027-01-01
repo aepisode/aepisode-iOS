@@ -1,17 +1,22 @@
 //
-//  StoryPlayerPauseDialog.swift
+//  StoryPlayerDialog.swift
 //  aepisode
 //
-//  Created by 성환 on 12/28/26.
+//  Created by 성환 on 12/31/26.
 //
 
 import SwiftUI
 
-struct StoryPlayerPauseDialog: View {
+struct StoryPlayerDialog: View {
+    struct Action {
+        let title: String
+        let perform: () -> Void
+    }
+
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    let onResume: () -> Void
-    let onRestart: () -> Void
-    let onStop: () -> Void
+    let title: String
+    let primaryAction: Action
+    let secondaryActions: [Action]
 
     var body: some View {
         ZStack {
@@ -35,20 +40,21 @@ struct StoryPlayerPauseDialog: View {
             ? AnyLayout(VStackLayout(spacing: 12))
             : AnyLayout(HStackLayout(spacing: 12))
         return VStack(spacing: 0) {
-            Text("이야기를 잠시 멈췄어요")
+            Text(title)
                 .scaledTextStyle(size: 24, lineHeight: 35, weight: .bold, relativeTo: .title2)
                 .foregroundStyle(.ink)
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
-            Button(action: onResume) {
-                buttonLabel("이어서 보기")
+            Button(action: primaryAction.perform) {
+                buttonLabel(primaryAction.title)
                     .foregroundStyle(.white)
                     .background(.ink, in: RoundedRectangle(cornerRadius: 12, style: .circular))
             }
             .padding(.top, 31)
             layout {
-                secondaryButton("처음부터", action: onRestart)
-                secondaryButton("그만 보기", action: onStop)
+                ForEach(secondaryActions, id: \.title) { action in
+                    secondaryButton(action.title, action: action.perform)
+                }
             }
             .padding(.top, 27)
         }
