@@ -349,6 +349,23 @@ struct StoryCreationFlowTests {
         #expect(!flow.isDraftingRewrite)
     }
 
+    @Test func 직접_수정한_뒤_다시_쓰기에_실패하면_수정본이_남는다() {
+        var flow = reviewingFlow()
+        flow.startEditing()
+        flow.saveEditing(title: "새 제목", body: "새 본문")
+        let editedScript = flow.script
+
+        flow.rewriteScript()
+        flow.failDrafting()
+        flow.retryAfterFailure()
+
+        #expect(flow.step == .reviewingScript)
+        #expect(flow.script == editedScript)
+        #expect(flow.script?.title == "새 제목")
+        #expect(flow.script?.body == "새 본문")
+        #expect(!flow.hasUsedFreeRewrite)
+    }
+
     @Test func 대본_작성_중이_아니면_생성에_실패해도_상태가_바뀌지_않는다() {
         var flow = reviewingFlow()
         flow.startEditing()
@@ -575,6 +592,60 @@ struct StoryCreationViewModelTests {
         #expect(viewModel.flow.script == nil)
     }
 
+    @Test func 다시_쓰는_중에_취소하면_늦게_온_결과를_반영하지_않고_기존_대본과_무료_기회가_남는다() async {
+        let gate = DraftGate()
+        let viewModel = makeViewModel { _, isRewrite in
+            guard isRewrite else {
+                return script
+            }
+            await gate.signalStartAndWait()
+            return rewrittenScript
+        }
+        viewModel.applySuggestion(.toothbrushing)
+        viewModel.submitWorry()
+        await viewModel.draftScript()
+        viewModel.rewriteScript()
+
+        let task = Task {
+            await viewModel.draftScript()
+        }
+        await gate.waitUntilStarted()
+        task.cancel()
+        await gate.release()
+        await task.value
+
+        #expect(viewModel.flow.step == .draftingScript)
+        #expect(viewModel.flow.script == script)
+        #expect(!viewModel.flow.hasUsedFreeRewrite)
+    }
+
+    @Test func 다시_쓴_대본을_수정하고_고민_입력에_다녀와도_수정본과_사용_여부가_남는다() async {
+        let recorder = ScriptRequestRecorder()
+        let viewModel = makeViewModel { worry, isRewrite in
+            await recorder.record(worry: worry, isRewrite: isRewrite)
+            return isRewrite ? rewrittenScript : script
+        }
+        viewModel.applySuggestion(.toothbrushing)
+        viewModel.submitWorry()
+        await viewModel.draftScript()
+        viewModel.rewriteScript()
+        await viewModel.draftScript()
+
+        viewModel.startEditing()
+        viewModel.saveEditing(title: "새 제목", body: "새 본문")
+        viewModel.returnToWorry()
+        #expect(viewModel.worry == WorrySuggestion.toothbrushing.worry)
+        viewModel.submitWorry()
+
+        #expect(viewModel.flow.step == .reviewingScript)
+        #expect(viewModel.flow.script?.title == "새 제목")
+        #expect(viewModel.flow.script?.body == "새 본문")
+        #expect(viewModel.flow.script?.desirableEnding == rewrittenScript.desirableEnding)
+        #expect(viewModel.flow.script?.undesirableEnding == rewrittenScript.undesirableEnding)
+        #expect(viewModel.flow.hasUsedFreeRewrite)
+        #expect(await recorder.requests.map(\.isRewrite) == [false, true])
+    }
+
     @Test func 취소_없이_저장소가_CancellationError를_던지면_실패_화면으로_이동한다() async {
         let viewModel = makeViewModel { _, _ in
             throw CancellationError()
@@ -703,7 +774,7 @@ struct StoryCreationViewModelTests {
 
 struct SampleStoryScriptRepositoryTests {
     @Test func 가짜_저장소는_고민에_맞는_샘플_대본을_돌려준다() async throws {
-        let repository = SampleStoryScriptRepository(delay: .zero, failsGeneration: false)
+        let repository = SampleStoryScriptRepository(delay: .zero, failsGeneration: false, failsRewrite: false)
 
         let toothbrushing = try await repository.generateScript(worry: "아이가 과자를 먹고 이를 닦지 않아요.", isRewrite: false)
         let toothbrushingRewritten = try await repository.generateScript(
@@ -726,6 +797,17 @@ struct SampleStoryScriptRepositoryTests {
 
         await #expect(throws: SampleStoryScriptRepository.SampleError.failed) {
             try await repository.generateScript(worry: "이를 닦지 않아요.", isRewrite: false)
+        }
+    }
+
+    @Test func 다시_쓰기_실패_옵션은_첫_생성은_성공시키고_다시_쓰기만_실패시킨다() async throws {
+        let repository = SampleStoryScriptRepository(delay: .zero, failsGeneration: false, failsRewrite: true)
+
+        let script = try await repository.generateScript(worry: "이를 닦지 않아요.", isRewrite: false)
+        #expect(script.title == "아름이와 속삭이는 칫솔")
+
+        await #expect(throws: SampleStoryScriptRepository.SampleError.failed) {
+            try await repository.generateScript(worry: "이를 닦지 않아요.", isRewrite: true)
         }
     }
 }
