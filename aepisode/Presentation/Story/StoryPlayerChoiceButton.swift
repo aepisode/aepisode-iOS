@@ -5,11 +5,18 @@
 //  Created by 성환 on 12/28/26.
 //
 
+import struct Kingfisher.KFImage
+import enum Kingfisher.Source
 import SwiftUI
 
 struct StoryPlayerChoiceButton: View {
+    enum Artwork {
+        case icon(ImageResource)
+        case choice(Source)
+    }
+
     let title: String
-    let icon: ImageResource
+    let artwork: Artwork
     let background: ColorResource
     var titleSize: CGFloat = 24
     let action: () -> Void
@@ -18,7 +25,7 @@ struct StoryPlayerChoiceButton: View {
         let shape = RoundedRectangle(cornerRadius: 24, style: .circular)
         Button(action: action) {
             HStack(spacing: 0) {
-                Image(icon)
+                buttonImage
                     .accessibilityHidden(true)
                 Text(title)
                     .scaledTextStyle(
@@ -46,5 +53,18 @@ struct StoryPlayerChoiceButton: View {
             .contentShape(shape)
         }
         .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private var buttonImage: some View {
+        switch artwork {
+        case let .icon(image):
+            Image(image)
+        case let .choice(source):
+            KFImage(source: source)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 56, height: 56)
+        }
     }
 }

@@ -22,6 +22,6 @@ nonisolated struct StarTransaction: Identifiable, Hashable, Sendable {
 
     /// 별은 기기 시간대와 관계없이 한국 시간 자정에 초기화된다.
     static var resetCalendar: Calendar {
-        return .gregorian(in: TimeZone(identifier: "Asia/Seoul") ?? .current)
+        return .korea
     }
 }

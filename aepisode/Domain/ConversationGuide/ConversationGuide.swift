@@ -22,8 +22,8 @@ nonisolated struct ConversationGuide: Identifiable, Hashable, Sendable {
     let questions: [String]
     let activity: String
 
-    /// 오늘·어제는 휴대폰의 시간대로 나눈다.
+    /// 감상 기록은 한국 시간으로 날짜를 나누고 시각을 표시한다.
     static var dayCalendar: Calendar {
-        return .gregorian(in: .current)
+        return .korea
     }
 }

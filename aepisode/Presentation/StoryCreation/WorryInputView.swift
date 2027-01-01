@@ -26,7 +26,7 @@ struct WorryInputView: View {
             .padding(.bottom, 14)
 
             if viewModel.showsLengthGuide {
-                Text(viewModel.worryIssue == nil ? "입력 완료" : lengthGuide)
+                Text(inputGuide)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .padding(.bottom, 32)
@@ -45,8 +45,15 @@ struct WorryInputView: View {
         }
     }
 
-    private var lengthGuide: String {
-        return "공백 제외 \(WorryIssue.minimumCount)자 이상, 최대 \(WorryIssue.maximumCount)자"
+    private var inputGuide: String {
+        switch viewModel.worryIssue {
+        case .containsPhoneNumber:
+            return "전화번호를 지워 주세요."
+        case .empty, .tooShort, .tooLong:
+            return "공백 제외 \(WorryIssue.minimumCount)자 이상, 최대 \(WorryIssue.maximumCount)자"
+        case nil:
+            return "입력 완료"
+        }
     }
 
     private var suggestionList: some View {

@@ -33,22 +33,9 @@ final class ChildRegistrationViewModel {
     }
 
     static let nameMaxLength = 10
-    // TODO: 기획에서 대상 나이가 확정되면 이 범위를 바꾼다. 지금은 와이어프레임(2026년 기준 2018~2023년)에 맞춘 값이다.
-    static let youngestAge = 3
-    static let oldestAge = 8
     static let birthMonths = Array(1 ... 12)
 
-    /// 최근 연도부터 보여 준다. 해가 바뀌어도 대상 나이에 맞는 연도가 나오도록 올해에서 계산한다.
-    static func birthYears(currentYear: Int) -> [Int] {
-        return Array((currentYear - oldestAge ... currentYear - youngestAge).reversed())
-    }
-
-    /// 기기 달력이 불기·일본력 등이어도 서기 연도를 쓰도록 그레고리력으로 구한다.
-    static var currentYear: Int {
-        return Calendar(identifier: .gregorian).component(.year, from: .now)
-    }
-
-    private(set) var birthYears: [Int]
+    let birthYears = ChildBirthYear.options
 
     var name: String {
         didSet {
@@ -69,9 +56,7 @@ final class ChildRegistrationViewModel {
         birthMonth: Int? = nil,
         gender: Gender? = nil,
         presentedPicker: Picker? = nil,
-        currentYear: Int = ChildRegistrationViewModel.currentYear,
     ) {
-        birthYears = Self.birthYears(currentYear: currentYear)
         self.name = String(name.prefix(Self.nameMaxLength))
         self.birthYear = birthYear
         self.birthMonth = birthMonth
@@ -79,14 +64,7 @@ final class ChildRegistrationViewModel {
         self.presentedPicker = presentedPicker
     }
 
-    /// 화면을 연 채 해가 바뀔 수 있어, 출생연도는 목록을 열 때마다 다시 계산하고 범위를 벗어난 선택은 비운다.
-    func present(_ picker: Picker, currentYear: Int = ChildRegistrationViewModel.currentYear) {
-        if picker == .birthYear {
-            birthYears = Self.birthYears(currentYear: currentYear)
-            if let birthYear, !birthYears.contains(birthYear) {
-                self.birthYear = nil
-            }
-        }
+    func present(_ picker: Picker) {
         presentedPicker = picker
     }
 

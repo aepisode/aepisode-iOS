@@ -37,20 +37,6 @@ struct RootView: View {
         }
     }
 
-    private func returnToStoryList(from story: Story) {
-        let listIndex = path.lastIndex { route in
-            if case .storyList = route {
-                return true
-            }
-            return false
-        }
-        if let listIndex {
-            path.removeSubrange((listIndex + 1)...)
-        } else {
-            path = [.storyList(story.isRecommended ? .recommended : .myStories)]
-        }
-    }
-
     // TODO(#49): 하단 탭이 생기면 임시 이동 메뉴를 지운다.
     private var temporaryMenu: some View {
         return Menu("임시 이동 메뉴", systemImage: "ellipsis.circle") {
@@ -77,9 +63,7 @@ struct RootView: View {
         case let .storyList(initialTab):
             StoryListView(viewModel: viewModelFactory.makeStoryListViewModel(initialTab: initialTab))
         case let .storyPlayer(story):
-            StoryPlayerView(viewModel: viewModelFactory.makeStoryPlayerViewModel(story: story)) {
-                returnToStoryList(from: story)
-            }
+            StoryPlayerView(viewModel: viewModelFactory.makeStoryPlayerViewModel(story: story))
         case .storyCreation:
             StoryCreationView(viewModel: viewModelFactory.makeStoryCreationViewModel())
         case .myPage:
