@@ -76,8 +76,8 @@ final class StoryCreationViewModel {
 
     // TODO(#48): 지금은 버튼을 눌러 샘플 대본으로 넘어간다. 대본 생성을 붙이면 생성이 끝났을 때 넘긴다.
     func showDraftedScript() {
-        let sample = appliedSuggestion ?? .toothbrushing
-        flow.finishDrafting(flow.hasUsedFreeRewrite ? sample.sampleRewrittenScript : sample.sampleScript)
+        let sample: StoryScriptSample = appliedSuggestion == .bedtime ? .bedtime : .toothbrushing
+        flow.finishDrafting(flow.hasUsedFreeRewrite ? sample.rewrittenScript : sample.script)
     }
 
     func rewriteScript() {

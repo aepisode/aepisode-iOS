@@ -28,12 +28,42 @@ struct WorryIssueTests {
 
         #expect(WorryIssue(in: text) == nil)
         #expect(WorryIssue(in: " \(text)\n") == nil)
+        #expect(WorryIssue(in: text + "나") == .tooLong(excess: 1))
         #expect(WorryIssue(in: text + "나다") == .tooLong(excess: 2))
+    }
+
+    @Test(arguments: [
+        "010-0000-0000", "01000000000", "010 0000 0000", "010.0000.0000", "010 - 0000 - 0000", "011-000-0000",
+        "02-000-0000", "0200000000", "(02) 0000-0000", "031-000-0000", "064)000-0000", "070-0000-0000",
+        "+82 10-0000-0000", "+821000000000", "+82 (0)10-0000-0000", "+82-2-000-0000",
+        "(+82) 10-0000-0000", "+82 (0) 10-0000-0000", "0507-0000-0000", "0505-000-0000", "050700000000",
+        "010\u{2013}0000\u{2013}0000", "010\u{2011}0000\u{2011}0000", "010\u{2014}0000\u{2014}0000",
+        "010(0000)0000", "010 (0000) 0000", "010    0000    0000", "010    -    0000-0000",
+    ])
+    func 전화번호가_있으면_앞뒤_글자와_상관없이_막는다(phoneNumber: String) {
+        #expect(WorryIssue(in: phoneNumber) == .containsPhoneNumber)
+        #expect(WorryIssue(in: "이를 안 닦아요. 연락은\(phoneNumber)로 주세요") == .containsPhoneNumber)
+    }
+
+    @Test(arguments: [
+        "2026-12-31에 이를 안 닦았어요", "2026.02.03 10:30에 잤어요", "밤 10시 30분에도 안 자요",
+        "과자를 1000개나 먹고 싶대요", "블록 0100000을 만들었어요", "숫자 9901000000000을 외워요",
+        "숫자 010000000000000을 외워요", "1588-0000 광고를 따라 해요",
+        "학습지 02. 1000-1000을 못 풀어요",
+    ])
+    func 전화번호가_아닌_숫자는_막지_않는다(text: String) {
+        #expect(WorryIssue(in: text) == nil)
+    }
+
+    @Test func 전화번호가_있는_긴_고민은_전화번호부터_안내한다() {
+        let text = String(repeating: "가", count: 300) + "010-0000-0000"
+
+        #expect(WorryIssue(in: text) == .containsPhoneNumber)
     }
 }
 
 struct StoryCreationFlowTests {
-    private let script = WorrySuggestion.toothbrushing.sampleScript
+    private let script = StoryScriptSample.toothbrushing.script
 
     private func reviewingFlow() -> StoryCreationFlow {
         var flow = StoryCreationFlow()
@@ -53,6 +83,18 @@ struct StoryCreationFlowTests {
         flow.returnToWorry()
         #expect(flow.step == .writingWorry)
         #expect(flow.worry == "양치")
+    }
+
+    @Test(arguments: ["", "   ", "양치", "이를 안 닦아요 010-0000-0000", String(repeating: "가", count: 301)])
+    func 고칠_것이_있는_고민으로는_대본을_만들지_않는다(worry: String) {
+        var flow = StoryCreationFlow()
+        flow.worry = worry
+
+        flow.submitWorry()
+        flow.submitWorry()
+
+        #expect(flow.step == .fixingWorry)
+        #expect(flow.worry == worry)
     }
 
     @Test func 고민_입력부터_완성까지_차례로_넘어간다() {
@@ -181,13 +223,57 @@ struct StoryCreationFlowTests {
         #expect(flow.step == .draftingScript)
     }
 
+    @Test func 제작을_시작하기_전에는_어느_단계에서나_작성을_취소할_수_있다() {
+        var flow = StoryCreationFlow()
+        expectCancelConfirmation(from: flow, at: .writingWorry)
+
+        flow.submitWorry()
+        expectCancelConfirmation(from: flow, at: .fixingWorry)
+
+        flow.worry = "이를 닦지 않아요"
+        flow.submitWorry()
+        expectCancelConfirmation(from: flow, at: .draftingScript)
+
+        flow.finishDrafting(script)
+        expectCancelConfirmation(from: flow, at: .reviewingScript)
+
+        flow.startEditing()
+        expectCancelConfirmation(from: flow, at: .editingScript)
+    }
+
+    private func expectCancelConfirmation(
+        from flow: StoryCreationFlow,
+        at step: StoryCreationFlow.Step,
+        sourceLocation: SourceLocation = #_sourceLocation,
+    ) {
+        #expect(flow.step == step, sourceLocation: sourceLocation)
+        var cancelling = flow
+        cancelling.requestCancel()
+        #expect(cancelling.isConfirmingCancel, sourceLocation: sourceLocation)
+    }
+
     @Test func 제작을_시작하면_작성을_취소할_수_없다() {
+        var producing = reviewingFlow()
+        producing.startProduction()
+        var completed = producing
+        completed.completeProduction()
+        var failed = producing
+        failed.failProduction()
+
+        for var flow in [producing, completed, failed] {
+            flow.requestCancel()
+            #expect(!flow.isConfirmingCancel)
+        }
+    }
+
+    @Test func 다시_쓰는_중에_취소해도_만든_대본이_남아_있다() {
         var flow = reviewingFlow()
-        flow.startProduction()
+        flow.rewriteScript()
 
         flow.requestCancel()
 
-        #expect(!flow.isConfirmingCancel)
+        #expect(flow.isConfirmingCancel)
+        #expect(flow.script == script)
     }
 
     @Test func 제작_중이_아니면_완성이나_실패로_넘어가지_않는다() {
@@ -239,6 +325,9 @@ struct StoryCreationViewModelTests {
 
     @Test func 고민을_비워도_만든_대본이_있으면_취소할_때_확인한다() {
         let viewModel = StoryCreationViewModel()
+        #expect(!viewModel.needsCancelConfirmation)
+
+        viewModel.worry = " \n"
         #expect(!viewModel.needsCancelConfirmation)
 
         viewModel.applySuggestion(.toothbrushing)

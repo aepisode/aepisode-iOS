@@ -71,7 +71,7 @@ struct ScriptReviewView: View {
 
 #Preview("대본 확인") {
     ScriptReviewView(
-        script: WorrySuggestion.toothbrushing.sampleScript,
+        script: StoryScriptSample.toothbrushing.script,
         hasUsedFreeRewrite: false,
         onEdit: {},
         onRewrite: {},
@@ -81,7 +81,7 @@ struct ScriptReviewView: View {
 
 #Preview("다시 쓴 대본") {
     ScriptReviewView(
-        script: WorrySuggestion.toothbrushing.sampleRewrittenScript,
+        script: StoryScriptSample.toothbrushing.rewrittenScript,
         hasUsedFreeRewrite: true,
         onEdit: {},
         onRewrite: {},
