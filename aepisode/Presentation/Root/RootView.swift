@@ -73,7 +73,7 @@ struct RootView: View {
         case .childManagement:
             ChildManagementView()
         case .termsAndConsent:
-            TermsAndConsentView()
+            TermsAndConsentView(viewModel: viewModelFactory.makeTermsAndConsentViewModel())
         case .conversationGuideList:
             ConversationGuideListView(viewModel: viewModelFactory.makeConversationGuideListViewModel())
         case let .conversationGuideDetail(guide):
@@ -83,7 +83,10 @@ struct RootView: View {
         case .starHistory:
             StarHistoryView(viewModel: viewModelFactory.makeStarHistoryViewModel())
         case .settings:
-            SettingsView(marketingConsent: viewModelFactory.marketingConsentViewModel)
+            SettingsView(
+                marketingConsent: viewModelFactory.marketingConsentViewModel,
+                supportContact: viewModelFactory.makeSupportContactViewModel(),
+            )
         case .splash:
             SplashView(onFinish: replaceSplashWithLogin)
         case .logoutConfirmation:

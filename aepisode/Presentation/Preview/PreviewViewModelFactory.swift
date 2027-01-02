@@ -5,9 +5,12 @@
 //  Created by 성환 on 12/21/26.
 //
 
+import Foundation
+
 /// #Preview는 Release에서도 컴파일되므로 #if DEBUG로 감싸면 Release 빌드가 실패한다.
 struct PreviewViewModelFactory: ViewModelFactory {
     var emptyStories = false
+    var failsTerms = false
     let marketingConsentViewModel = MarketingConsentViewModel.preview(isOn: false)
 
     func makeMainViewModel() -> MainViewModel {
@@ -39,6 +42,14 @@ struct PreviewViewModelFactory: ViewModelFactory {
 
     func makeStoryCreationViewModel() -> StoryCreationViewModel {
         return StoryCreationViewModel(scriptRepository: PreviewStoryScriptRepository())
+    }
+
+    func makeTermsAndConsentViewModel() -> TermsAndConsentViewModel {
+        return TermsAndConsentViewModel(termsRepository: PreviewTermsRepository(fails: failsTerms))
+    }
+
+    func makeSupportContactViewModel() -> SupportContactViewModel {
+        return .preview
     }
 }
 
@@ -74,6 +85,22 @@ private nonisolated struct PreviewMarketingConsentRepository: MarketingConsentRe
     func updateConsent(_: Bool) async throws {}
 }
 
+private nonisolated struct PreviewTermsRepository: TermsRepository {
+    let fails: Bool
+
+    func fetchTerms() async throws -> [TermsDocument] {
+        guard !fails else {
+            throw AppError.connectionFailed
+        }
+        let url = URL(string: "https://example.com")!
+        return [
+            TermsDocument(kind: .service, title: "서비스 이용약관", isRequired: true, detailURL: url),
+            TermsDocument(kind: .marketing, title: "마케팅 정보 수신", isRequired: false, detailURL: url),
+            TermsDocument(kind: .privacyPolicy, title: "개인정보 처리방침", isRequired: false, detailURL: url),
+        ]
+    }
+}
+
 private struct PreviewMarketingConsentCache: MarketingConsentCache {
     let isAgreed: Bool
 
@@ -90,6 +117,12 @@ extension MarketingConsentViewModel {
             repository: PreviewMarketingConsentRepository(isAgreed: isOn),
             cache: PreviewMarketingConsentCache(isAgreed: isOn),
         )
+    }
+}
+
+extension SupportContactViewModel {
+    static var preview: SupportContactViewModel {
+        return SupportContactViewModel(email: "support@example.com")
     }
 }
 
