@@ -9,6 +9,7 @@ import SwiftUI
 
 struct MyPageView: View {
     let childStore: ChildStore
+    let starStore: StarStore
 
     var body: some View {
         ScrollView {
@@ -27,6 +28,9 @@ struct MyPageView: View {
         .settingsScreenStyle(title: "마이페이지")
         .task {
             await childStore.loadIfNeeded()
+        }
+        .task {
+            await starStore.loadIfNeeded()
         }
     }
 
@@ -56,7 +60,8 @@ struct MyPageView: View {
             menuRow(
                 .starHistory,
                 title: "보유한 별과 사용 내역",
-                detail: "오늘 남은 별 \(MyPageSample.remainingStarCount)개",
+                detail: starSummary,
+                isDetailVisible: starStore.state != .loading,
             )
             menuRow(.conversationGuideList, title: "함께 나눌 이야기", detail: "감상별 첫 선택과 질문을 확인해요.")
             NavigationLink(value: AppRoute.settings) {
@@ -77,15 +82,38 @@ struct MyPageView: View {
         }
     }
 
-    private func menuRow(_ route: AppRoute, title: String, detail: String) -> some View {
+    private var starSummary: String {
+        switch starStore.state {
+        case .loading:
+            return "오늘 남은 별"
+        case let .loaded(balance):
+            return "오늘 남은 별 \(balance)개"
+        case .failed:
+            return "정보를 불러오지 못했어요"
+        }
+    }
+
+    private func menuRow(
+        _ route: AppRoute,
+        title: String,
+        detail: String,
+        isDetailVisible: Bool = true,
+    ) -> some View {
         return NavigationLink(value: route) {
-            SettingsRowLabel(title: title, detail: detail, topPadding: 20, bottomPadding: 11)
+            SettingsRowLabel(
+                title: title,
+                detail: detail,
+                isDetailVisible: isDetailVisible,
+                topPadding: 20,
+                bottomPadding: 11,
+            )
         }
     }
 }
 
 #Preview {
+    let factory = PreviewViewModelFactory()
     NavigationStack {
-        MyPageView(childStore: PreviewViewModelFactory().childStore)
+        MyPageView(childStore: factory.childStore, starStore: factory.starStore)
     }
 }

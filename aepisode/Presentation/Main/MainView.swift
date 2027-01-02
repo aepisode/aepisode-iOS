@@ -11,9 +11,11 @@ struct MainView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var viewModel: MainViewModel
     @State private var retryCount = 0
+    private let starStore: StarStore
 
-    init(viewModel: MainViewModel) {
+    init(viewModel: MainViewModel, starStore: StarStore) {
         _viewModel = State(initialValue: viewModel)
+        self.starStore = starStore
     }
 
     var body: some View {
@@ -45,6 +47,9 @@ struct MainView: View {
         .task(id: retryCount) {
             await viewModel.load()
         }
+        .task(id: retryCount) {
+            await starStore.loadIfNeeded()
+        }
     }
 
     private var header: some View {
@@ -59,7 +64,7 @@ struct MainView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             NavigationLink(value: AppRoute.starHistory) {
-                Text("★  별 \(viewModel.starCount)개   ›")
+                starCountLabel
                     .scaledTextStyle(size: 13, lineHeight: 18, weight: .bold, relativeTo: .footnote)
                     .foregroundStyle(.ink)
                     .padding(.horizontal, 16)
@@ -70,10 +75,26 @@ struct MainView: View {
             }
             .buttonStyle(.plain)
             .padding(.vertical, -6)
-            .accessibilityLabel("별 \(viewModel.starCount)개, 별 사용 내역")
+            .accessibilityLabel(starStore.balance.map { "별 \($0)개, 별 사용 내역" } ?? "별 사용 내역")
         }
         .padding(.top, 24)
         .padding(.horizontal, 32)
+    }
+
+    @ViewBuilder
+    private var starCountLabel: some View {
+        if starStore.state == .failed {
+            Text("★  별   ›")
+        } else {
+            let count = Text("\(starStore.balance ?? 1)개")
+            // 개수를 받기 전에도 자리를 잡아 두어, 개수가 나타날 때 나머지 글자가 움직이지 않게 한다.
+            Text("★  별 \(count.foregroundStyle(.clear))   ›")
+                .overlay {
+                    Text("\(Text("★  별 ").foregroundStyle(.clear))\(count)\(Text("   ›").foregroundStyle(.clear))")
+                        .opacity(starStore.balance == nil ? 0 : 1)
+                        .animation(.easeOut(duration: 0.2), value: starStore.balance == nil)
+                }
+        }
     }
 
     private func homeContent(tab: StoryListTab, stories: [Story]) -> some View {

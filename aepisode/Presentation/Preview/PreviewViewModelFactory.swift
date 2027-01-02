@@ -5,10 +5,13 @@
 //  Created by 성환 on 12/21/26.
 //
 
+import Foundation
+
 /// #Preview는 Release에서도 컴파일되므로 #if DEBUG로 감싸면 Release 빌드가 실패한다.
 struct PreviewViewModelFactory: ViewModelFactory {
     var emptyStories = false
     let childStore = ChildStore(repository: PreviewChildRepository())
+    let starStore = StarStore(repository: PreviewStarRepository())
 
     func makeMainViewModel() -> MainViewModel {
         return MainViewModel(
@@ -72,6 +75,26 @@ private nonisolated struct PreviewChildRepository: ChildRepository {
 
     func updateChild(_ child: Child) async throws -> Child {
         return child
+    }
+}
+
+private nonisolated struct PreviewStarRepository: StarRepository {
+    func fetchBalance() async throws -> Int {
+        return 1
+    }
+
+    func fetchHistory() async throws -> StarHistory {
+        return StarHistory(balance: 1, transactions: [
+            StarTransaction(id: "preview-1", kind: .refund, amount: 1, occurredAt: .now),
+            StarTransaction(id: "preview-2", kind: .use, amount: -1, occurredAt: .now.addingTimeInterval(-180)),
+            StarTransaction(
+                id: "preview-3",
+                kind: .use,
+                amount: -1,
+                occurredAt: .now.addingTimeInterval(-86400),
+                storyTitle: "아름이와 속삭이는 칫솔",
+            ),
+        ])
     }
 }
 

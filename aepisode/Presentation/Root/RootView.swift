@@ -13,7 +13,7 @@ struct RootView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            MainView(viewModel: viewModelFactory.makeMainViewModel())
+            MainView(viewModel: viewModelFactory.makeMainViewModel(), starStore: viewModelFactory.starStore)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     temporaryMenu
                 }
@@ -24,6 +24,21 @@ struct RootView: View {
         // 뒤로 가기 화살표 색은 화면 안에서 바꿀 수 없어 NavigationStack에서 정한다.
         .tint(isLightOnlyScreen ? .ink : nil)
         .preferredColorScheme(isLightOnlyScreen ? .light : nil)
+        // TODO(#49): 시작 화면에서 로그인을 확인하게 되면 첫 조회를 로그인 확인 직후로 옮긴다.
+        .task {
+            await viewModelFactory.starStore.loadIfNeeded()
+        }
+        .onReturnToForeground(perform: refreshStars)
+    }
+
+    private func refreshStars() {
+        // 별 사용 내역은 돌아올 때 스스로 내역을 조회하고, 그 응답으로 개수도 맞춘다.
+        guard path.last != .starHistory else {
+            return
+        }
+        Task {
+            await viewModelFactory.starStore.refresh()
+        }
     }
 
     private var isLightOnlyScreen: Bool {
@@ -67,7 +82,7 @@ struct RootView: View {
         case .storyCreation:
             StoryCreationView(viewModel: viewModelFactory.makeStoryCreationViewModel())
         case .myPage:
-            MyPageView(childStore: viewModelFactory.childStore)
+            MyPageView(childStore: viewModelFactory.childStore, starStore: viewModelFactory.starStore)
         case .accountInfo:
             AccountInfoView()
         case .childManagement:

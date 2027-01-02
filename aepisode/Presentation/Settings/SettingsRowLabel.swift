@@ -10,6 +10,8 @@ import SwiftUI
 struct SettingsRowLabel: View {
     let title: String
     var detail: String?
+    /// false면 자리는 그대로 두고 글자만 숨긴다. 값을 불러오는 동안 줄 높이가 바뀌지 않게 할 때 쓴다.
+    var isDetailVisible = true
     var topPadding: CGFloat = 17
     var bottomPadding: CGFloat = 17
 
@@ -23,6 +25,8 @@ struct SettingsRowLabel: View {
                     Text(detail)
                         .scaledTextStyle(size: 13, lineHeight: 19, relativeTo: .footnote)
                         .foregroundStyle(.inkSecondary)
+                        .opacity(isDetailVisible ? 1 : 0)
+                        .animation(.easeOut(duration: 0.2), value: isDetailVisible)
                 }
             }
             .multilineTextAlignment(.leading)
