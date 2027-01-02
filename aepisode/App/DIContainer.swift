@@ -16,6 +16,7 @@ final class DIContainer: ViewModelFactory {
     private let narrationAudioSession = NarrationAudioSession()
     private let storyScriptRepository: any StoryScriptRepository
     let childStore: ChildStore
+    let starStore: StarStore
 
     init(
         database: AppDatabase = .live(),
@@ -25,6 +26,7 @@ final class DIContainer: ViewModelFactory {
         storyViewingRepository: any StoryViewingRepository = SampleStoryViewingRepository(),
         storyScriptRepository: any StoryScriptRepository = SampleStoryScriptRepository(),
         childRepository: any ChildRepository = SampleChildRepository(),
+        starRepository: any StarRepository = SampleStarRepository(),
     ) {
         self.database = database
         self.apiClient = apiClient
@@ -33,6 +35,7 @@ final class DIContainer: ViewModelFactory {
         self.storyViewingRepository = storyViewingRepository
         self.storyScriptRepository = storyScriptRepository
         childStore = ChildStore(repository: childRepository)
+        starStore = StarStore(repository: starRepository)
     }
 
     func makeMainViewModel() -> MainViewModel {
@@ -56,7 +59,7 @@ final class DIContainer: ViewModelFactory {
     }
 
     func makeStarHistoryViewModel() -> StarHistoryViewModel {
-        return .sample()
+        return StarHistoryViewModel(starStore: starStore)
     }
 
     func makeStoryPlayerViewModel(story: Story) -> StoryPlayerViewModel {

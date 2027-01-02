@@ -15,9 +15,6 @@ final class MainViewModel {
         case failed
     }
 
-    // TODO(#48): 실제 조회가 연결되면 남은 별을 샘플 값 대신 조회 결과에서 읽는다.
-    let starCount = 1
-
     private(set) var state: State = .loading
     private let storyRepository: any StoryRepository
     private let childStore: ChildStore
