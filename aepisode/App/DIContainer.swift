@@ -78,4 +78,9 @@ final class DIContainer: ViewModelFactory {
     func makeTermsAndConsentViewModel() -> TermsAndConsentViewModel {
         return TermsAndConsentViewModel(termsRepository: termsRepository)
     }
+
+    func makeSupportContactViewModel() -> SupportContactViewModel {
+        // TODO(#48): 샘플 주소다. 기획에서 문의 메일 주소를 받으면 바꾼다.
+        return SupportContactViewModel(email: "support@example.com")
+    }
 }

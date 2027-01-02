@@ -83,7 +83,10 @@ struct RootView: View {
         case .starHistory:
             StarHistoryView(viewModel: viewModelFactory.makeStarHistoryViewModel())
         case .settings:
-            SettingsView(marketingConsent: viewModelFactory.marketingConsentViewModel)
+            SettingsView(
+                marketingConsent: viewModelFactory.marketingConsentViewModel,
+                supportContact: viewModelFactory.makeSupportContactViewModel(),
+            )
         case .splash:
             SplashView(onFinish: replaceSplashWithLogin)
         case .logoutConfirmation:

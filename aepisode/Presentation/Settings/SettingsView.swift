@@ -9,7 +9,14 @@ import SwiftUI
 
 struct SettingsView: View {
     let marketingConsent: MarketingConsentViewModel
+    @State private var supportContact: SupportContactViewModel
     @State private var showsSaveFailure = false
+    @Environment(\.openURL) private var openURL
+
+    init(marketingConsent: MarketingConsentViewModel, supportContact: SupportContactViewModel) {
+        self.marketingConsent = marketingConsent
+        _supportContact = State(initialValue: supportContact)
+    }
 
     var body: some View {
         GeometryReader { proxy in
@@ -49,16 +56,30 @@ struct SettingsView: View {
                 SettingsRowLabel(title: "약관 및 동의")
             }
             marketingToggle
-            Button {
-                // TODO(#48): 문의 메일을 연다.
-            } label: {
-                SettingsRowLabel(title: "문의하기")
-            }
+            contactButton
             Button {
                 // TODO: 동화 신고하기의 동작을 기획에서 정하면 연결한다.
             } label: {
                 SettingsRowLabel(title: "동화 신고하기")
             }
+        }
+    }
+
+    private var contactButton: some View {
+        return Button {
+            supportContact.contact { url, completion in
+                openURL(url, completion: completion)
+            }
+        } label: {
+            SettingsRowLabel(title: "문의하기")
+        }
+        .alert("메일 앱을 열 수 없어요", isPresented: $supportContact.showsMailUnavailable) {
+            Button("주소 복사") {
+                UIPasteboard.general.string = supportContact.email
+            }
+            Button("확인", role: .cancel) {}
+        } message: {
+            Text("아래 주소로 문의해 주세요.\n\(supportContact.email)")
         }
     }
 
@@ -129,12 +150,12 @@ private struct MarketingToggleStyle: ToggleStyle {
 
 #Preview("마케팅 수신 꺼짐") {
     NavigationStack {
-        SettingsView(marketingConsent: .preview(isOn: false))
+        SettingsView(marketingConsent: .preview(isOn: false), supportContact: .preview)
     }
 }
 
 #Preview("마케팅 수신 켜짐") {
     NavigationStack {
-        SettingsView(marketingConsent: .preview(isOn: true))
+        SettingsView(marketingConsent: .preview(isOn: true), supportContact: .preview)
     }
 }

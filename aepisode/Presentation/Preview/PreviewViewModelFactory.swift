@@ -47,6 +47,10 @@ struct PreviewViewModelFactory: ViewModelFactory {
     func makeTermsAndConsentViewModel() -> TermsAndConsentViewModel {
         return TermsAndConsentViewModel(termsRepository: PreviewTermsRepository(fails: failsTerms))
     }
+
+    func makeSupportContactViewModel() -> SupportContactViewModel {
+        return .preview
+    }
 }
 
 private nonisolated struct PreviewStoryRepository: StoryRepository {
@@ -113,6 +117,12 @@ extension MarketingConsentViewModel {
             repository: PreviewMarketingConsentRepository(isAgreed: isOn),
             cache: PreviewMarketingConsentCache(isAgreed: isOn),
         )
+    }
+}
+
+extension SupportContactViewModel {
+    static var preview: SupportContactViewModel {
+        return SupportContactViewModel(email: "support@example.com")
     }
 }
 
