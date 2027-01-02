@@ -15,6 +15,7 @@ final class DIContainer: ViewModelFactory {
     private let storyViewingRepository: any StoryViewingRepository
     private let narrationAudioSession = NarrationAudioSession()
     private let storyScriptRepository: any StoryScriptRepository
+    private let termsRepository: any TermsRepository
     let marketingConsentViewModel: MarketingConsentViewModel
 
     init(
@@ -26,6 +27,7 @@ final class DIContainer: ViewModelFactory {
         storyScriptRepository: any StoryScriptRepository = SampleStoryScriptRepository(),
         marketingConsentRepository: any MarketingConsentRepository = SampleMarketingConsentRepository(),
         marketingConsentCache: any MarketingConsentCache = UserDefaultsMarketingConsentCache(),
+        termsRepository: any TermsRepository = SampleTermsRepository(),
     ) {
         self.database = database
         self.apiClient = apiClient
@@ -33,6 +35,7 @@ final class DIContainer: ViewModelFactory {
         self.storyPlaybackRepository = storyPlaybackRepository
         self.storyViewingRepository = storyViewingRepository
         self.storyScriptRepository = storyScriptRepository
+        self.termsRepository = termsRepository
         marketingConsentViewModel = MarketingConsentViewModel(
             repository: marketingConsentRepository,
             cache: marketingConsentCache,
@@ -70,5 +73,9 @@ final class DIContainer: ViewModelFactory {
 
     func makeStoryCreationViewModel() -> StoryCreationViewModel {
         return StoryCreationViewModel(scriptRepository: storyScriptRepository)
+    }
+
+    func makeTermsAndConsentViewModel() -> TermsAndConsentViewModel {
+        return TermsAndConsentViewModel(termsRepository: termsRepository)
     }
 }

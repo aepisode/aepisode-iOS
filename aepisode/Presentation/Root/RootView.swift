@@ -73,7 +73,7 @@ struct RootView: View {
         case .childManagement:
             ChildManagementView()
         case .termsAndConsent:
-            TermsAndConsentView()
+            TermsAndConsentView(viewModel: viewModelFactory.makeTermsAndConsentViewModel())
         case .conversationGuideList:
             ConversationGuideListView(viewModel: viewModelFactory.makeConversationGuideListViewModel())
         case let .conversationGuideDetail(guide):
