@@ -7,7 +7,7 @@
 
 import Foundation
 
-// TODO(#48): 화면을 연 채 날이 바뀌면 앱으로 돌아올 때 이 값을 쓰는 화면이 표시를 다시 계산하게 한다.
+// TODO(#95): 함께 나눌 이야기 화면도 별 사용 내역처럼, 앱으로 돌아올 때(onReturnToForeground) 표시를 다시 계산하게 한다.
 nonisolated enum RelativeDay: Hashable, Sendable {
     case today
     case yesterday
